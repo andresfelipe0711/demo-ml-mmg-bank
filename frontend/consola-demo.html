@@ -370,7 +370,7 @@ body.presenting .toast{bottom:148px}
           <h2>Comercios de confianza</h2>
           <p class="lead">Para estos comercios, cobrar a muchas tarjetas en poco tiempo es normal y no suma riesgo.</p>
           <div class="tchips" id="trusted"></div>
-          <div class="tadd"><label class="sr" for="tsel">Comercio para agregar</label><select class="field" id="tsel"></select><button class="btn" id="tadd">Agregar</button></div>
+          <div class="tadd"><label class="sr" for="tsel">Comercio para agregar</label><select class="field" id="tsel" name="tsel"></select><button class="btn" id="tadd">Agregar</button></div>
         </section>
         <section class="panel pad sug" id="sug" aria-live="polite"></section>
         <section class="panel pad">
@@ -394,7 +394,7 @@ body.presenting .toast{bottom:148px}
   <div class="grp">
     <button class="pb go" id="simbtn"><svg class="i" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg><span>Iniciar simulación</span></button>
     <span class="left" id="simleft"></span>
-    <label><input type="checkbox" class="switch" id="auto"> Fraude automático</label>
+    <label><input type="checkbox" class="switch" id="auto" name="auto"> Fraude automático</label>
     <span class="srcl"><span class="srcdot" id="srcdot2"></span><span id="srctext">Simulador local</span> · <kbd>P</kbd> oculta</span>
   </div>
   <div class="grp" id="inj"><span class="lbl">Inyectar</span></div>
@@ -781,8 +781,9 @@ function createLiveBackend(cfg){
 const DS={impl:null,mode:'local',off:null,failing:null};
 function use(impl,mode){if(DS.off)DS.off();DS.impl=impl;DS.mode=mode;DS.off=impl.on(onEvent);renderSource()}
 async function call(m,...a){
- try{return await DS.impl[m](...a)}
- catch(e){if(DS.mode==='live'&&e.transport){await failover(e);return DS.impl[m](...a)}throw e}}
+ const impl=DS.impl;
+ try{return await impl[m](...a)}
+ catch(e){if(e.transport&&impl.mode==='live'){if(DS.impl===impl)await failover(e);else if(DS.failing)await DS.failing;return DS.impl[m](...a)}throw e}}
 const ds=new Proxy({},{get:(_,m)=>(...a)=>call(m,...a)});
 function failover(e){
  if(DS.mode!=='live')return Promise.resolve();
@@ -912,7 +913,7 @@ function openDet(id,keep){const it=findItem(id);if(!it)return;
  else if(cs.resolution==='APPROVED_MANUALLY')h+=`<div class="done">${I.check}<div><b>Aprobada manualmente</b> por ${esc(cs.analyst||'Analista Riesgo')}${cs.resolved_at?' · '+when(cs.resolved_at):''}<br>Motivo: ${esc(cs.reason)}${cs.note?` · «${esc(cs.note)}»`:''}<p class="sub" style="margin:4px 0 0">La decisión quedó en la bitácora y se usará para reentrenar el modelo.</p></div></div>`;
  else if(cs.resolution==='CONFIRMED_FRAUD')h+=`<div class="done">${I.check}<div><b>Fraude confirmado</b> por ${esc(cs.analyst||'Analista Riesgo')}${cs.resolved_at?' · '+when(cs.resolved_at):''}<p class="sub" style="margin:4px 0 0">La decisión quedó en la bitácora y se usará para reentrenar el modelo.</p></div></div>`;
  else h+=`<div class="actions">${d.decision==='APPROVE'?`<button class="btn bad" id="dfr">Marcar como fraude</button>`:`<button class="btn ok" id="dap">${I.check}Aprobar manualmente</button><button class="btn bad" id="dfr">Confirmar fraude</button>`}</div>
-  <form class="apf" id="apf" hidden novalidate><label for="apw">Motivo de la aprobación (obligatorio)</label><select class="field" id="apw" required><option value="">Elija un motivo…</option>${REASONS.map(r=>`<option>${r}</option>`).join('')}</select><label for="apn">Nota <span class="sub" id="apnh">(opcional)</span></label><input class="field" id="apn" placeholder="Ej.: llamada al cliente 10:42" autocomplete="off"><p class="sub" id="aperr" role="alert" style="margin:0;color:var(--crit)" hidden></p><div class="actions"><button class="btn pri" type="submit">Confirmar aprobación</button><button class="btn" type="button" id="apc">Cancelar</button></div></form>`;
+  <form class="apf" id="apf" hidden novalidate><label for="apw">Motivo de la aprobación (obligatorio)</label><select class="field" id="apw" name="apw" required><option value="">Elija un motivo…</option>${REASONS.map(r=>`<option>${r}</option>`).join('')}</select><label for="apn">Nota <span class="sub" id="apnh">(opcional)</span></label><input class="field" id="apn" name="apn" placeholder="Ej.: llamada al cliente 10:42" autocomplete="off"><p class="sub" id="aperr" role="alert" style="margin:0;color:var(--crit)" hidden></p><div class="actions"><button class="btn pri" type="submit">Confirmar aprobación</button><button class="btn" type="button" id="apc">Cancelar</button></div></form>`;
  h+=`</div>`;
  if(S.mods.regulatory_reports)h+=`<div class="sec"><button class="btn" id="dcp">${I.copy}Copiar reporte para auditoría</button></div>`;
  h+=`</div>`;
@@ -971,7 +972,7 @@ function drawRules(){
  $('#tsel').innerHTML=known.map(n=>`<option>${esc(n)}</option>`).join('');$('#tadd').disabled=!known.length;
  $('#rlist').innerHTML=S.rules.map(r=>{const s=r.test_30d||{matched:0,fraud:0,legit:0};return`<div class="rc ${r.state==='OFF'?'off':''}"><div class="top2"><span class="nm">${esc(r.name)}</span><span style="display:flex;gap:6px;flex-wrap:wrap">${r.origin==='suggested'?'<span class="pill pS">Sugerida por el modelo</span>':''}<span class="pill ${ST_C[r.state]}">${ST_L[r.state]}</span></span></div>
   <div class="if">Si ${r.conditions.map(c=>`<em>${esc(condText(c))}</em>`).join(' y ')} → <b>${ACT_L[r.action].toLowerCase()}</b></div>
-  <div class="ctl"><select class="field" data-st="${r.id}" aria-label="Estado de ${esc(r.name)}">${Object.entries(ST_L).map(([key,v])=>`<option value="${key}"${r.state===key?' selected':''}>${v}</option>`).join('')}</select><select class="field" data-act="${r.id}" aria-label="Acción de ${esc(r.name)}">${Object.entries(ACT_L).map(([key,v])=>`<option value="${key}"${r.action===key?' selected':''}>${v}</option>`).join('')}</select></div>
+  <div class="ctl"><select class="field" name="st-${r.id}" data-st="${r.id}" aria-label="Estado de ${esc(r.name)}">${Object.entries(ST_L).map(([key,v])=>`<option value="${key}"${r.state===key?' selected':''}>${v}</option>`).join('')}</select><select class="field" name="act-${r.id}" data-act="${r.id}" aria-label="Acción de ${esc(r.name)}">${Object.entries(ACT_L).map(([key,v])=>`<option value="${key}"${r.action===key?' selected':''}>${v}</option>`).join('')}</select></div>
   <div class="st">Últimos 30 días: habría marcado ${s.matched} transacciones, ${s.fraud} fraudes y ${s.legit} legítimas · hoy: ${r.hits_today||0}</div></div>`}).join('');
  $('#log').innerHTML=S.changelog.slice(0,30).map(l=>`<li><time>${when(l.at)} · ${esc(l.who)}</time><span>${esc(l.what)}</span></li>`).join('');
  const sg=$('#sug');sg.hidden=!S.mods.ml;
@@ -979,15 +980,15 @@ function drawRules(){
  else sg.innerHTML=`<h2>Sugerencia del modelo</h2><p class="sub" style="margin:8px 0 0">${S.sugMsg||'Por ahora no hay patrones de fraude sin cubrir por las reglas.'}</p>`}
 function drawBuilder(){const B=S.B;if(!B){$('#bld').innerHTML='';return}
  const vo=sel=>Object.entries(FIELDS).map(([key,v])=>`<option value="${key}"${key===sel?' selected':''}>${v[0]}</option>`).join('');
- const val=(c,i)=>{const F=FIELDS[c.field];return F[1]==='n'?`<input class="field" inputmode="decimal" data-cx="${i}" value="${esc(c.value)}" aria-label="Valor de la condición ${i+1}">`:`<select class="field" data-cx="${i}" aria-label="Valor de la condición ${i+1}">${(F[1]==='b'?[['true','sí'],['false','no']]:F[2].map(o=>[o,o])).map(([v,l])=>`<option value="${v}"${String(c.value)===v?' selected':''}>${l}</option>`).join('')}</select>`};
- const ops=(c,i)=>`<select class="field" data-cop="${i}" aria-label="Comparación de la condición ${i+1}">${(FIELDS[c.field][1]==='n'?['>','>=','<']:['=']).map(o=>`<option value="${o}"${o===c.op?' selected':''}>${OPL[o]}</option>`).join('')}</select>`;
+ const val=(c,i)=>{const F=FIELDS[c.field];return F[1]==='n'?`<input class="field" name="cx-${i}" inputmode="decimal" data-cx="${i}" value="${esc(c.value)}" aria-label="Valor de la condición ${i+1}">`:`<select class="field" name="cx-${i}" data-cx="${i}" aria-label="Valor de la condición ${i+1}">${(F[1]==='b'?[['true','sí'],['false','no']]:F[2].map(o=>[o,o])).map(([v,l])=>`<option value="${v}"${String(c.value)===v?' selected':''}>${l}</option>`).join('')}</select>`};
+ const ops=(c,i)=>`<select class="field" name="cop-${i}" data-cop="${i}" aria-label="Comparación de la condición ${i+1}">${(FIELDS[c.field][1]==='n'?['>','>=','<']:['=']).map(o=>`<option value="${o}"${o===c.op?' selected':''}>${OPL[o]}</option>`).join('')}</select>`;
  const T=S.test;
  $('#bld').innerHTML=`<form class="bld" id="bf" novalidate><h3 style="margin:0">Nueva regla</h3>
-  <label for="bn">Nombre</label><input class="field" id="bn" value="${esc(B.name)}" autocomplete="off">
+  <label for="bn">Nombre</label><input class="field" id="bn" name="bn" value="${esc(B.name)}" autocomplete="off">
   <span class="lb">Si se cumple todo esto:</span>
-  ${B.conditions.map((c,i)=>`<div class="crow"><select class="field" data-cv="${i}" aria-label="Dato de la condición ${i+1}">${vo(c.field)}</select>${ops(c,i)}${val(c,i)}<button type="button" class="del" data-cdel="${i}" aria-label="Quitar condición ${i+1}"${B.conditions.length<2?' disabled':''}>${I.x}</button></div>`).join('')}
+  ${B.conditions.map((c,i)=>`<div class="crow"><select class="field" name="cv-${i}" data-cv="${i}" aria-label="Dato de la condición ${i+1}">${vo(c.field)}</select>${ops(c,i)}${val(c,i)}<button type="button" class="del" data-cdel="${i}" aria-label="Quitar condición ${i+1}"${B.conditions.length<2?' disabled':''}>${I.x}</button></div>`).join('')}
   <div><button type="button" class="btn" id="badd">Agregar condición</button></div>
-  <label for="bact">Entonces</label><select class="field" id="bact">${Object.entries(ACT_L).map(([key,v])=>`<option value="${key}"${B.action===key?' selected':''}>${v}</option>`).join('')}</select>
+  <label for="bact">Entonces</label><select class="field" id="bact" name="bact">${Object.entries(ACT_L).map(([key,v])=>`<option value="${key}"${B.action===key?' selected':''}>${v}</option>`).join('')}</select>
   <div class="test" aria-live="polite">${T==null?'Probando con los últimos 30 días…':T.error?esc(T.error):`Probada con los últimos 30 días: habría marcado <b>${T.matched}</b> transacciones, <b>${T.fraud}</b> fraudes confirmados y <b>${T.legit}</b> legítimas.`}</div>
   <div class="actions"><button class="btn" type="submit" data-mode="TEST">Guardar en prueba</button><button class="btn pri" type="submit" data-mode="ACTIVE">Guardar y activar</button><button class="btn" type="button" id="bcan">Cancelar</button></div></form>`}
 function normConds(cs){return cs.map(c=>{const t=FIELDS[c.field][1];return{field:c.field,op:c.op,value:t==='n'?(String(c.value).trim()===''?NaN:+String(c.value).replace(',','.')):t==='b'?c.value===true||c.value==='true':c.value}})}
@@ -1029,7 +1030,7 @@ $('#v-rul').addEventListener('submit',async e=>{e.preventDefault();const B=S.B;i
 function planName(){const on=Object.keys(S.mods).filter(k=>MODDEF.some(m=>m[0]===k)&&S.mods[k]).sort().join();for(const[n,l]of Object.values(PRESETS))if([...l].sort().join()===on)return n;return'Personalizado'}
 function drawMods(){const pn=planName();
  $('#presets').innerHTML=Object.entries(PRESETS).map(([k,[n]])=>`<button data-pre="${k}" aria-pressed="${pn===n}">${n}</button>`).join('');
- $('#mods').innerHTML=MODDEF.map(([k,n,d,c])=>`<label class="mrow ${k==='base'?'lock':''}" for="md-${k}"><div><span class="mn">${n}${S.mods[k]?'':' <span class="pill pOff">Apagado</span>'}</span><p>${d}</p><div class="chg">${c}</div></div><span class="swrap"><input type="checkbox" class="switch" role="switch" id="md-${k}" data-mod="${k}" ${S.mods[k]?'checked':''} ${k==='base'?'disabled':''}></span></label>`).join('');
+ $('#mods').innerHTML=MODDEF.map(([k,n,d,c])=>`<label class="mrow ${k==='base'?'lock':''}" for="md-${k}"><div><span class="mn">${n}${S.mods[k]?'':' <span class="pill pOff">Apagado</span>'}</span><p>${d}</p><div class="chg">${c}</div></div><span class="swrap"><input type="checkbox" class="switch" role="switch" id="md-${k}" name="md-${k}" data-mod="${k}" ${S.mods[k]?'checked':''} ${k==='base'?'disabled':''}></span></label>`).join('');
  $('#plan').textContent='Plan: '+pn}
 function applyMods(){document.body.classList.toggle('noml',!S.mods.ml);drawMods();drawKpis();drawTable();drawBadge();showAlert();if(S.view==='cas')drawCases();if(S.view==='rul')drawRules();if(S.openId)openDet(S.openId,true)}
 async function setMods(patch,msg){try{S.mods=await ds.updateModules({...patch,updated_by:'Admin Riesgo'});applyMods();toast(msg);refreshRulesSoon();refreshKpis()}catch(e){toast(e.message);drawMods()}}
