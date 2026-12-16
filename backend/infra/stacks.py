@@ -214,7 +214,9 @@ class ConsoleStack(cdk.Stack):
         s3deploy.BucketDeployment(
             self, "Deploy", destination_bucket=bucket, distribution=dist, distribution_paths=["/*"],
             memory_limit=512,
-            # The architecture page is internal only and never published; config.js is generated here.
-            sources=[s3deploy.Source.asset(frontend_dir, exclude=["concepto-con-arquitectura.html", "config.js", ".*"]),
+            # The architecture page is internal only and never published; dev/ holds local tools.
+            # config.js is generated here and replaces the committed placeholder.
+            sources=[s3deploy.Source.asset(frontend_dir, exclude=["concepto-con-arquitectura.html", "config.js", "dev",
+                                                                  "dev/*", ".*"]),
                      s3deploy.Source.data("config.js", config_js)])
         cdk.CfnOutput(self, "ConsoleUrl", value=f"https://{dist.distribution_domain_name}/")

@@ -9,4 +9,3 @@ cdk.out/
 .env
 backend/infra/.build/
 backend/infra/cdk.context.json
-frontend/config.js

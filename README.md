@@ -9,5 +9,5 @@
 | `docs/aws-architecture.md` | Target AWS architecture, services per module, ML design |
 | `docs/api-contract.md` | Frontend ↔ backend contract (draft) |
 | `docs/session-prompt.md` | Starting prompt for a new Claude Code session |
-| `backend/` | To be built |
+| `backend/` | AWS backend (CDK): decision API, simulator, cases, WebSocket feed. See `backend/README.md` |
 | `CLAUDE.md` | Working rules for Claude Code sessions in this folder |
