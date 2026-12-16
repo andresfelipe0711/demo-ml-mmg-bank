@@ -12,7 +12,7 @@ v1 is the demo phase: there is no trained ML model. The `model` block keeps its 
 - **Times.** ISO-8601 with the Panama offset, for example `2026-12-16T09:12:44-05:00`. "Today" means the calendar day in America/Panama (UTC−5, no DST).
 - **Money.** USD as a number with up to 2 decimals (`amount_usd`).
 - **Errors.** Non-2xx responses carry `{ "error": { "code": "not_found", "message": "Transacción no encontrada" } }`. Codes: `bad_request` (400), `not_found` (404), `conflict` (409), `throttled` (429), `internal` (500). Messages are in Spanish and safe to show.
-- **IDs.** Transactions: `tx_<yyyymmdd>_<6 hex>`. Rules: integers. Customers `c_###`, merchants `m_<slug>`.
+- **IDs.** Transactions: `tx_<yyyymmdd>_<6 hex>`. Rules: integers. Customers `c_####` (600 synthetic customers), merchants `m_<slug>`.
 
 ### Console → contract names
 The console prototype uses short internal names. The contract uses these names instead:
@@ -171,7 +171,7 @@ Response `200`: the **decision object**.
 ```
 - `source`: `stream` (simulator stream), `inject` (presenter injection) or `api` (direct `POST /v1/decisions`).
 - `injected_pattern`: the pattern id for injected transactions (including the legitimate Apple pattern), otherwise `null`. It is the hidden ground truth for the demo; **do not show it in the UI**.
-- `features`: the values rules are evaluated on (all rule fields, see Rules). Always present, even with `ml` off.
+- `features`: the values rules are evaluated on (all rule fields, see Rules). Always present, even with `ml` off. `cards10` counts distinct cards at the merchant in the last 10 minutes including this one; for transfers it counts distinct cards sending to the same destination account. `cards_ratio` is `cards10` divided by the merchant's normal level (`profile.merchant_normal_cards_10m`).
 - `comparison`: rows ready to render in "Esta transacción frente a lo normal", in this order. `high: true` marks a value outside the normal range (pink in the console). The `small10` and `dest_new` rows are added only when they are non-zero/true.
 - `case.status`: `none` (approved and never resolved), `open` (REVIEW or BLOCK awaiting the analyst), `resolved`. `resolution`: `APPROVED_MANUALLY | CONFIRMED_FRAUD | null`.
 - `explanation_status`: `pending | ready | disabled` (see Explanation). Approved transactions are `ready` immediately (template text).
@@ -192,7 +192,7 @@ Simulator status object (all four endpoints return it, and so does the `sim_stat
 `stops_at` and `started_at` are `null` when stopped. `generated` counts transactions since the last start.
 
 - `GET /v1/sim` → status.
-- `POST /v1/sim/start` body `{ "minutes": 20, "auto_fraud": false, "rate_per_min": 40 }` (all optional; `minutes` default 20, max 60; `rate_per_min` default 40, range 1–120; `auto_fraud` default `false`) → status. Starting while running updates the settings and extends `stops_at`.
+- `POST /v1/sim/start` body `{ "minutes": 20, "auto_fraud": false, "rate_per_min": 40 }` (all optional; `minutes` default 20, max 60; `rate_per_min` default 40, range 1–60; `auto_fraud` default `false`) → status. Starting while running updates the settings and extends `stops_at`.
 - `POST /v1/sim/stop` → status. Idempotent.
 - `POST /v1/sim/inject` body `{ "pattern": "hotel_varias_tarjetas" }` → `{ "pattern": "hotel_varias_tarjetas", "items": [ item, … ] }`. Works **even while the stream is stopped**. Multi-transaction patterns are sent about 0.7 s apart, so the call takes up to ~4 s; each item is also pushed as a `decision` message as it is decided.
 
@@ -266,6 +266,7 @@ Rule object:
 | `amt_merch` | number | `>` `>=` `<` | Monto frente a lo normal del comercio (veces) |
 | `amt_ratio` | number | `>` `>=` `<` | Monto frente a lo normal del cliente (veces) |
 | `cards10` | number | `>` `>=` `<` | Tarjetas distintas en el comercio en 10 min |
+| `cards_ratio` | number | `>` `>=` `<` | Tarjetas distintas en el comercio frente a lo normal (veces) |
 | `vel10` | number | `>` `>=` `<` | Transacciones del cliente en 10 min |
 | `small10` | number | `>` `>=` `<` | Cobros menores a USD 2 en 10 min |
 | `dist_km` | number | `>` `>=` `<` | Distancia desde la transacción anterior (km) |
@@ -300,11 +301,11 @@ Endpoints:
   `suggestion` is `null` when an equivalent rule already exists. The suggestion is **not** created; the admin accepts it with `POST /v1/rules` and `"origin": "suggested", "state": "TEST"`.
 - Every change is published as a new configuration version and applies to the **next** decision (within a few seconds). It is logged in `changelog` and pushed as `config_changed`.
 
-Seed rules (ids 1–5, same as the console prototype):
+Seed rules (ids 1–5, as in the console prototype). Rule 1 adds `cards_ratio > 2`: a busy supermarket always sees several cards in 10 minutes, so the rule fires only when the merchant is well above its own normal level (the unknown hotel), never for Apple or a supermarket a customer visits for the first time.
 
 | id | name | conditions | action | state |
 |---|---|---|---|---|
-| 1 | Comercio desconocido cobra a varias tarjetas | `merch_new = true`, `cards10 >= 3`, `trusted_merchant = false` | BLOCK | ACTIVE |
+| 1 | Comercio desconocido cobra a varias tarjetas | `merch_new = true`, `cards10 >= 3`, `cards_ratio > 2`, `trusted_merchant = false` | BLOCK | ACTIVE |
 | 2 | Viaje imposible | `dist_km > 500` | BLOCK | ACTIVE |
 | 3 | Prueba de tarjeta | `small10 >= 4` | BLOCK | ACTIVE |
 | 4 | Dispositivo nuevo y monto alto para el cliente | `dev_new = true`, `amt_ratio > 2` | REVIEW | ACTIVE |

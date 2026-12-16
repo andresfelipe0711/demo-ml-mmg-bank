@@ -1,0 +1,17 @@
+[project]
+name = "quantia-demo-backend"
+version = "0.1.0"
+description = "Quantia fraud prevention demo backend (synthetic data)"
+requires-python = ">=3.12"
+dependencies = []
+
+[dependency-groups]
+dev = ["pytest>=8", "faker>=30", "boto3>=1.35", "websockets>=13"]
+infra = ["aws-cdk-lib>=2.170", "constructs>=10"]
+
+[tool.pytest.ini_options]
+testpaths = ["core/tests", "lambdas/tests"]
+pythonpath = ["core", "lambdas"]
+
+[tool.uv]
+package = false
