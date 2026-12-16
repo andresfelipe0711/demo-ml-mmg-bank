@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concepto antifraude Quantia</title>
+<meta name="claude:search" content="Interactive concept of a real-time fraud prevention console for a digital wallet, in Spanish. Live charts of transactions per hour and transaction amounts update as a synthetic stream arrives; fraud is blocked with an alert, and each transaction opens a report with model statistics, a plain-language explanation and manual approval. Includes a no-code rule builder, a modules screen with plan presets, an AWS architecture diagram and the AWS services per module.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--sea:#0a2540;--sky:#8fd3ff;--pink:#ff5c8a;--blu:light-dark(#1f78c1,#8fd3ff);--panel:light-dark(#ffffff,#0f2e4e);--pi:light-dark(#0a2540,#e7f0f9);--mu:light-dark(#50667c,#a3b9cd);--ln:light-dark(#dfe7ef,#24496f);--soft:light-dark(#f2f6fa,#133759);--rose:light-dark(#fff0f4,#3a2142)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--sea);color:#fff;font:16px/1.55 'Hanken Grotesk',system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:300;font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 0 10px}
+h2{font-weight:300;font-size:clamp(28px,3.6vw,40px);line-height:1.1;margin:0 0 10px}
+h3{font-size:17px;margin:0 0 8px}
+.lede{max-width:70ch;color:#cfe4f5;margin:0 0 20px}
+.note{font-size:13px;color:#a9c4da}
+button,select,input{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.pres{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px;padding:10px 12px;border:1px dashed #3b6690;border-radius:12px}
+.pres>span{font-size:13px;color:#a9c4da;margin-right:4px}
+.pres button{border:1px solid #3b6690;background:#0f3357;color:#fff;border-radius:8px;padding:8px 12px;min-height:44px}
+.pres button:hover{border-color:var(--sky)}
+.pres label{display:flex;align-items:center;gap:6px;font-size:14px;color:#cfe4f5;min-height:44px}
+.pres input{width:20px;height:20px;accent-color:var(--pink)}
+.app{background:var(--panel);color:var(--pi);border-radius:14px;overflow:hidden;box-shadow:0 30px 60px -20px #0008}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px 16px;border-bottom:1px solid var(--ln)}
+.brand{font-weight:700;margin-right:auto}
+.brand span{font-weight:400;color:var(--mu)}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tabs button{border:0;background:none;color:var(--mu);padding:10px 14px;border-radius:8px;min-height:44px}
+.tabs button[aria-selected=true]{background:var(--soft);color:var(--pi);font-weight:700}
+.chip{font-size:13px;padding:4px 10px;border-radius:99px;background:var(--soft);color:var(--mu)}
+.view{padding:16px}
+[hidden]{display:none!important}
+.alert{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;background:var(--pink);color:#fff;border-radius:10px;padding:10px 14px;margin-bottom:14px}
+.alert b{font-size:17px}
+.alert span{flex:1 1 240px}
+.alert button{border:1px solid #fff;background:none;color:#fff;border-radius:8px;padding:8px 12px;min-height:44px}
+.alert button.w{background:#fff;color:var(--pink);font-weight:700}
+.alert.pop{animation:pop .6s ease-out}
+@keyframes pop{from{transform:scale(.98);opacity:.4}to{transform:none;opacity:1}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--soft);border-radius:10px;padding:10px 12px}
+.kpi b{display:block;font-size:26px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi small{font-size:13px;color:var(--mu)}
+.kpi.hot b{color:var(--pink)}
+.charts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-bottom:14px}
+@media(max-width:860px){.charts{grid-template-columns:minmax(0,1fr)}}
+.cbox{border:1px solid var(--ln);border-radius:12px;padding:12px 12px 6px}
+.cbox header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;align-items:baseline}
+.cbox h4{margin:0;font-size:15px}
+.cbox header span{font-size:13px;color:var(--mu)}
+.cbox svg{display:block;width:100%;height:210px;font-family:inherit;font-size:12px}
+.cbox svg text{fill:var(--mu)}
+.btn{border:1px solid var(--ln);background:var(--panel);color:var(--pi);border-radius:8px;padding:9px 12px;min-height:44px}
+.btn:hover{border-color:var(--pi)}
+.btn.pri{background:var(--sea);color:#fff;border-color:var(--sea)}
+.btn.bad{background:var(--pink);color:#fff;border-color:var(--pink)}
+.btn.ok{background:var(--sky);color:var(--sea);border-color:var(--sky)}
+.tw{max-height:430px;overflow:auto;border:1px solid var(--ln);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{position:sticky;top:0;background:var(--panel);font-weight:600;text-align:left;color:var(--mu);font-size:13px;padding:8px;border-bottom:1px solid var(--ln);white-space:nowrap}
+td{padding:7px 8px;border-bottom:1px solid var(--ln);white-space:nowrap}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--soft)}
+tr.R{background:var(--rose)}
+tr.R td:first-child{box-shadow:inset 4px 0 var(--pink)}
+tr.new{animation:flash 1.2s ease-out}
+@keyframes flash{from{background:light-dark(#e3f3ff,#1d4870)}}
+@media (prefers-reduced-motion:reduce){tr.new,.alert.pop{animation:none}}
+.pill{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;white-space:nowrap}
+.pA{background:var(--soft);color:var(--mu)}
+.pV{background:var(--sky);color:var(--sea)}
+.pR{background:var(--pink);color:#fff}
+.pOK{background:none;border:1px solid var(--mu);color:var(--mu)}
+.pF{background:var(--sea);color:#fff}
+:root[data-theme=dark] .pF{background:#fff;color:var(--sea)}
+.sub{color:var(--mu);font-size:13px}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--ln);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:var(--panel);color:var(--pi);padding:9px 14px;min-height:44px}
+.seg button[aria-pressed=true]{background:var(--sea);color:#fff}
+.ov{position:fixed;inset:0;background:#0a254099;display:flex;justify-content:flex-end;z-index:20}
+.dr{background:var(--panel);color:var(--pi);width:min(620px,100%);height:100%;overflow:auto;padding:18px 20px 40px;box-shadow:-20px 0 40px #0006}
+.dr h3{font-size:22px;line-height:1.15;margin:0}
+.dhead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.x{border:0;background:var(--soft);color:var(--pi);width:44px;height:44px;border-radius:99px;font-size:20px;flex:none}
+.sec{margin-top:18px}
+.sec h4{margin:0 0 8px;font-size:14px;color:var(--mu);font-weight:600}
+.report{background:var(--soft);border-radius:12px;padding:14px 16px;font-size:16px}
+.report p{margin:0 0 8px}.report p:last-child{margin:0}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px}
+.facts div{font-size:13px;color:var(--mu)}
+.facts b{display:block;color:var(--pi);font-size:15px;font-weight:600}
+.cmp td{white-space:normal;vertical-align:top}
+.cmp th{position:static}
+.cmp td:first-child{color:var(--mu);width:40%}
+.cmp tr.hi td:nth-child(2){color:var(--pink);font-weight:700}
+.cmp tbody tr{cursor:default}.cmp tbody tr:hover{background:none}
+.gauge{height:14px;background:var(--soft);border-radius:7px;position:relative;margin:8px 0 4px}
+.gauge i{position:absolute;left:0;top:0;bottom:0;border-radius:7px;background:var(--pink)}
+.gauge s{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--pi)}
+.cb{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:10px;align-items:center;font-size:13px;margin:6px 0}
+.cb .tr{height:10px;background:var(--soft);border-radius:5px;position:relative;overflow:hidden}
+.cb .tr i{position:absolute;top:0;bottom:0;border-radius:5px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.apf{border:1px solid var(--ln);border-radius:12px;padding:12px;margin-top:10px;display:grid;gap:8px}
+.apf select,.apf input,.bld select,.bld input,.rc select{font-size:16px;min-height:44px;border:1px solid var(--ln);border-radius:8px;background:var(--panel);color:var(--pi);padding:0 10px;width:100%}
+ul.r{margin:0;padding-left:18px;font-size:14px}
+ul.r li{margin:3px 0}
+.muted{color:var(--mu);font-size:14px;background:var(--soft);border-radius:10px;padding:10px 12px}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:0 0 16px}
+.rgrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px}
+@media(max-width:900px){.rgrid{grid-template-columns:minmax(0,1fr)}}
+.rc{border:1px solid var(--ln);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.rc.off{opacity:.6}
+.rc .top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.rc .nm{font-weight:700}
+.rc .ctl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px}
+.rc .if{font-size:14px;margin-top:6px}
+.rc .if em{font-style:normal;background:var(--soft);border-radius:6px;padding:1px 6px}
+.bld{border:2px solid var(--sea);border-radius:12px;padding:14px;margin-bottom:12px;display:grid;gap:10px}
+:root[data-theme=dark] .bld{border-color:var(--sky)}
+.crow{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,.8fr) minmax(0,1fr) 44px;gap:6px}
+@media(max-width:560px){.crow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.crow button{border:1px solid var(--ln);background:var(--panel);color:var(--mu);border-radius:8px;min-height:44px}
+.test{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:14px}
+.sug{border:1px dashed var(--pink);border-radius:12px;padding:12px 14px;margin:14px 0}
+.log{font-size:13px;color:var(--mu);padding-left:18px;margin:6px 0 0}
+.log li{margin:4px 0}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:14px}
+.mc{border:1px solid var(--ln);border-radius:12px;padding:14px;display:grid;gap:6px;align-content:start}
+.mc.on{border-color:var(--sea);box-shadow:inset 0 0 0 1px var(--sea)}
+:root[data-theme=dark] .mc.on{border-color:var(--sky);box-shadow:inset 0 0 0 1px var(--sky)}
+.mc label{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700;font-size:16px;min-height:44px}
+.mc input{width:22px;height:22px;accent-color:var(--pink);flex:none}
+.mc p{margin:0;font-size:14px}
+.mc .chg{font-size:13px;color:var(--mu)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--sea);color:#fff;padding:10px 16px;border-radius:10px;z-index:30;box-shadow:0 10px 30px #0007;max-width:calc(100% - 32px);font-size:15px;border:1px solid #3b6690}
+figure{margin:0}
+.dia{overflow-x:auto}
+.dia svg{display:block;width:100%;min-width:760px;height:auto;color:#fff}
+figcaption{font-size:14px;color:#cfe4f5;margin-top:10px;max-width:75ch}
+.scroll{overflow-x:auto}
+.svc td,.svc th{white-space:normal;border-color:#24496f;color:#fff;vertical-align:top;position:static;background:none}
+.svc th{color:#a9c4da}
+.svc tbody tr{cursor:default}.svc tbody tr:hover{background:none}
+.svc td:first-child{font-weight:600;width:28%}
+.svc td:last-child{width:22%;color:#a9c4da}
+.svc tr.g td{padding-top:22px;color:var(--sky);font-weight:700;border-bottom:1px solid var(--sky)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;width:auto!important}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:#a9c4da;font-weight:400}.stack td:empty{display:none}.svc tr.g td{padding-inline-start:0}.svc tr.g td::before{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<section class="band">
+<div class="wrap">
+<p class="note">Insbuilt · concepto de solución para Quantia (MMG Bank) · diciembre 2026</p>
+<h1>Cada transacción se decide antes de autorizarse</h1>
+<p class="lede">La mayoría de las transacciones se aprueban. Las que parecen fraude se bloquean en el momento, aparecen marcadas y cada una abre un reporte que explica por qué. Haga clic en cualquier fila.</p>
+
+<div class="pres" aria-label="Controles del presentador">
+  <span>Controles del presentador (no son parte de la consola):</span>
+  <button data-s="amount">Monto fuera de lo normal</button>
+  <button data-s="hotel">Hotel cobra a varias tarjetas</button>
+  <button data-s="apple">Apple cobra a varias tarjetas (legítimo)</button>
+  <button data-s="test">Prueba de tarjeta</button>
+  <button data-s="travel">Viaje imposible</button>
+  <button data-s="mule">Transferencia a cuenta nueva</button>
+  <button id="pause">Pausar</button>
+  <label><input type="checkbox" id="auto" checked> Fraude ocasional automático</label>
+</div>
+
+<div class="app" id="app">
+  <div class="bar">
+    <div class="brand">Quantia Riesgo <span>· consola antifraude</span></div>
+    <div class="tabs" role="tablist">
+      <button role="tab" id="t-mon" aria-selected="true" data-v="mon">Monitoreo</button>
+      <button role="tab" id="t-cas" aria-selected="false" data-v="cas">Casos <span id="pend"></span></button>
+      <button role="tab" id="t-rul" aria-selected="false" data-v="rul">Reglas</button>
+      <button role="tab" id="t-mod" aria-selected="false" data-v="mod">Módulos</button>
+    </div>
+    <span class="chip" id="plan">Plan: Recomendado</span>
+  </div>
+
+  <section class="view" id="v-mon">
+    <div class="alert" id="alert" hidden></div>
+    <div class="kpis" id="kp"></div>
+    <div class="charts">
+      <div class="cbox"><header><h4>Transacciones por hora, hoy</h4><span>Los puntos rosados marcan fraude bloqueado</span></header><svg id="ch1" role="img" aria-label="Transacciones por hora de hoy, con el fraude bloqueado marcado"></svg></div>
+      <div class="cbox"><header><h4>Monto de cada transacción</h4><span id="avg"></span></header><svg id="ch2" role="img" aria-label="Monto de las últimas 80 transacciones con su promedio móvil"></svg></div>
+    </div>
+    <div class="tw"><table><thead><tr><th>Hora</th><th>Cliente</th><th>Comercio o destino</th><th>Ubicación</th><th>Canal</th><th class="n">Monto</th><th class="n ml">Riesgo</th><th>Estado</th></tr></thead><tbody id="rows"></tbody></table></div>
+    <p class="sub">Datos sintéticos de ejemplo. En el segundo gráfico, la línea azul es el promedio de las últimas 20 transacciones (escala logarítmica).</p>
+  </section>
+
+  <section class="view" id="v-cas" hidden>
+    <div class="kpis" id="ck"></div>
+    <div class="tw"><table><thead><tr><th>Hora</th><th>Cliente</th><th>Comercio o destino</th><th>Ubicación</th><th>Canal</th><th class="n">Monto</th><th class="n ml">Riesgo</th><th>Estado</th></tr></thead><tbody id="crows"></tbody></table></div>
+    <p class="sub" id="casnote"></p>
+  </section>
+
+  <section class="view" id="v-rul" hidden>
+    <div class="sum" id="rsum"></div>
+    <div class="rgrid">
+      <div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <h3 style="margin:0">Reglas</h3>
+          <button class="btn pri" id="newr">Nueva regla</button>
+        </div>
+        <div id="bld"></div>
+        <div id="rlist"></div>
+      </div>
+      <div>
+        <div id="sensbox">
+          <h3>Sensibilidad del modelo</h3>
+          <div class="seg" id="sens"></div>
+          <p class="sub" id="sensd"></p>
+        </div>
+        <div class="sug" id="sug"></div>
+        <h3>Historial de cambios</h3>
+        <ol class="log" id="log" reversed></ol>
+        <p class="sub">Los cambios se aplican en segundos, sin desplegar código. Cada uno queda registrado con quién lo hizo y cuándo.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="v-mod" hidden>
+    <h3>Elija con qué módulos arrancar</h3>
+    <p class="sub" style="margin:0 0 10px">Cada módulo se puede encender después sin rehacer lo anterior. Cambie el plan y vuelva a «Monitoreo»: la consola muestra solo lo contratado.</p>
+    <div class="seg" id="presets"></div>
+    <div class="mgrid" id="mods"></div>
+  </section>
+</div>
+</div>
+</section>
+
+<div class="ov" id="ov" hidden><div class="dr" role="dialog" aria-modal="true" aria-labelledby="dtitle" id="dr"></div></div>
+<div class="toast" id="toast" hidden role="status"></div>
+
+<section class="band" id="arq">
+<div class="wrap">
+<h2>Cómo viaja una transacción en AWS</h2>
+<p class="lede">El camino rosado es síncrono: el procesador espera la respuesta antes de autorizar. Todo lo demás ocurre después de decidir, sin sumar latencia.</p>
+<figure class="dia">
+<svg viewBox="0 0 1120 470" role="img" aria-label="Arquitectura: la billetera consulta una API privada; una Lambda decide con reglas de AppConfig, variables de DynamoDB y el modelo, y responde en menos de 300 ms. Después, EventBridge abre casos con Step Functions y Bedrock, guarda la bitácora en S3 y alimenta el reentrenamiento en SageMaker.">
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+<marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ff5c8a"/></marker>
+</defs>
+<g font-family="Hanken Grotesk, system-ui, sans-serif" font-size="13" fill="currentColor">
+<text x="20" y="64" fill="#8fd3ff" font-weight="700">Antes de autorizar</text>
+<text x="20" y="258" fill="#8fd3ff" font-weight="700">Después de decidir</text>
+</g>
+<g fill="#0f3357" stroke="currentColor" stroke-opacity=".5">
+<rect x="20" y="80" width="170" height="64" rx="10"/>
+<rect x="240" y="80" width="170" height="64" rx="10"/>
+<rect x="460" y="20" width="170" height="196" rx="10" stroke="#ff5c8a" stroke-opacity="1" stroke-width="2"/>
+<rect x="700" y="20" width="170" height="56" rx="10"/>
+<rect x="700" y="90" width="170" height="56" rx="10"/>
+<rect x="700" y="160" width="170" height="56" rx="10"/>
+<rect x="20" y="270" width="170" height="56" rx="10"/>
+<rect x="240" y="270" width="170" height="56" rx="10"/>
+<rect x="460" y="270" width="170" height="56" rx="10"/>
+<rect x="700" y="270" width="170" height="56" rx="10"/>
+<rect x="930" y="270" width="170" height="56" rx="10"/>
+<rect x="460" y="390" width="170" height="56" rx="10"/>
+<rect x="930" y="390" width="170" height="56" rx="10"/>
+</g>
+<g font-family="Hanken Grotesk, system-ui, sans-serif" font-size="13" fill="currentColor" text-anchor="middle">
+<text x="105" y="108" font-weight="700">Billetera / procesador</text><text x="105" y="126" opacity=".75">Visa, MC, transferencias</text>
+<text x="325" y="108" font-weight="700">API Gateway + WAF</text><text x="325" y="126" opacity=".75">privada, mTLS</text>
+<text x="545" y="104" font-weight="700">Lambda</text><text x="545" y="122" font-weight="700">motor de decisión</text><text x="545" y="146" opacity=".75">variables + reglas</text><text x="545" y="164" opacity=".75">+ score de ML</text>
+<text x="785" y="44" font-weight="700">DynamoDB</text><text x="785" y="62" opacity=".75">perfil y velocidad</text>
+<text x="785" y="114" font-weight="700">AppConfig</text><text x="785" y="132" opacity=".75">reglas y sensibilidad</text>
+<text x="785" y="184" font-weight="700">Modelo XGBoost</text><text x="785" y="202" opacity=".75">versión aprobada</text>
+<text x="105" y="294" font-weight="700">Athena + QuickSight</text><text x="105" y="312" opacity=".75">indicadores y reportes</text>
+<text x="325" y="294" font-weight="700">Firehose → S3</text><text x="325" y="312" opacity=".75">bitácora, Object Lock</text>
+<text x="545" y="294" font-weight="700">EventBridge</text><text x="545" y="312" opacity=".75">evento de decisión</text>
+<text x="785" y="294" font-weight="700">Step Functions</text><text x="785" y="312" opacity=".75">abre el caso</text>
+<text x="1015" y="294" font-weight="700">Bedrock</text><text x="1015" y="312" opacity=".75">redacta el reporte</text>
+<text x="545" y="414" font-weight="700">SageMaker Pipelines</text><text x="545" y="432" opacity=".75">reentrena y registra</text>
+<text x="1015" y="414" font-weight="700">Consola de riesgo</text><text x="1015" y="432" opacity=".75">Amplify + Cognito</text>
+</g>
+<g stroke="#ff5c8a" stroke-width="2.2" fill="none">
+<line x1="190" y1="102" x2="238" y2="102" marker-end="url(#ap)"/>
+<line x1="410" y1="102" x2="458" y2="102" marker-end="url(#ap)"/>
+<line x1="458" y1="124" x2="412" y2="124" marker-end="url(#ap)"/>
+<line x1="238" y1="124" x2="192" y2="124" marker-end="url(#ap)"/>
+</g>
+<g font-family="Hanken Grotesk, system-ui, sans-serif" font-size="12" fill="#ff5c8a" text-anchor="middle">
+<text x="325" y="164">decisión &lt; 300 ms</text>
+</g>
+<g stroke="currentColor" stroke-opacity=".8" stroke-width="1.5" fill="none">
+<line x1="630" y1="48" x2="698" y2="48" marker-end="url(#a)"/>
+<line x1="630" y1="118" x2="698" y2="118" marker-end="url(#a)"/>
+<line x1="630" y1="188" x2="698" y2="188" marker-end="url(#a)"/>
+<line x1="545" y1="216" x2="545" y2="268" marker-end="url(#a)"/>
+<line x1="460" y1="298" x2="412" y2="298" marker-end="url(#a)"/>
+<line x1="240" y1="298" x2="192" y2="298" marker-end="url(#a)"/>
+<line x1="630" y1="298" x2="698" y2="298" marker-end="url(#a)"/>
+<line x1="870" y1="298" x2="928" y2="298" marker-end="url(#a)"/>
+<line x1="1015" y1="326" x2="1015" y2="388" marker-end="url(#a)"/>
+<line x1="930" y1="418" x2="632" y2="418" marker-end="url(#a)"/>
+<polyline points="630,404 680,404 680,240 785,240 785,218" marker-end="url(#a)" stroke-dasharray="5 4"/>
+<polyline points="1100,418 1110,418 1110,118 872,118" marker-end="url(#a)" stroke-dasharray="5 4"/>
+</g>
+<g font-family="Hanken Grotesk, system-ui, sans-serif" font-size="12" fill="currentColor" opacity=".85">
+<text x="664" y="40" text-anchor="middle">lee</text>
+<text x="664" y="110" text-anchor="middle">lee</text>
+<text x="664" y="180" text-anchor="middle">score</text>
+<text x="552" y="248">publica</text>
+<text x="665" y="262" text-anchor="middle">bloqueo o revisión</text>
+<text x="1022" y="362">caso con reporte</text>
+<text x="780" y="410" text-anchor="middle">decisión del analista</text>
+<text x="688" y="360">modelo aprobado</text>
+<text x="1104" y="210" text-anchor="end">admin publica reglas</text>
+</g>
+</svg>
+<figcaption>La decisión, en rosado, es el único camino que el procesador espera. Las decisiones del analista vuelven al modelo por SageMaker y las reglas del administrador llegan al motor por AppConfig, ambas sin desplegar código. Todo se despliega en la cuenta de AWS de Quantia.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="band" id="svc">
+<div class="wrap">
+<h2>Servicios de AWS por módulo</h2>
+<p class="lede">Los mismos módulos de la pestaña «Módulos» de la consola. Cada uno es un bloque de infraestructura como código que se enciende cuando Quantia lo necesite.</p>
+<div class="scroll">
+<table class="svc stack">
+<thead><tr><th>Servicio</th><th>Para qué</th><th>Notas</th></tr></thead>
+<tbody id="svcb"></tbody>
+</table>
+</div>
+<p class="note" style="margin-top:20px">Concepto a validar en la sesión de requerimientos. El bloqueo en tiempo real depende de que el procesador permita la consulta en línea previa a la autorización.</p>
+</div>
+</section>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const usd=v=>'USD '+v.toLocaleString('en-US',{minimumFractionDigits:v<100?2:0,maximumFractionDigits:v<100?2:0});
+const sig=x=>1/(1+Math.exp(-x));
+const hm=d=>d.toLocaleTimeString('es-PA',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+function rng(seed){let a=seed;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const pick=(r,a)=>a[Math.floor(r()*a.length)];
+
+/* merchants: [typical low, normal max (p95), distinct cards per 10 min that is normal] */
+const MER={'Supermercado Central':[10,140,3],'Farmacia La Salud':[5,60,2],'Apple':[1,15,12],'Amazon':[12,180,9],'Netflix':[8,16,10],'Uber':[4,25,8],'Gasolinera Vía España':[15,60,2],'Ferretería El Puente':[10,220,1],'Restaurante Bahía':[12,90,2],'Transferencia entre billeteras':[10,300,1],'Transferencia a otro banco':[30,800,1],
+ 'Hotel Brisa Marina':[90,500,.4],'Tienda Online XZ':[5,120,1],'Electrónica Andina':[40,900,1],'Transferencia a cuenta nueva':[30,800,1],'Joyería Marbella':[80,1500,.5],'Comercio en el exterior':[20,300,1]};
+const NORMAL=Object.keys(MER).slice(0,11);
+const TRUST=['Apple','Amazon','Netflix','Uber'];
+const FN=['Ana','Luis','María','Carlos','Sofía','Jorge','Valeria','Diego','Camila','Andrés','Paola','Ricardo','Daniela','Héctor','Lucía','Fernando','Gabriela','Iván'];
+const LN=['Pérez','Rodríguez','González','Castillo','Herrera','Moreno','Vargas','Ríos','Sánchez','Batista','Delgado','Ortega'];
+const CITIES=['Ciudad de Panamá','Ciudad de Panamá','San Miguelito','Colón','David','Santiago','La Chorrera','Chitré'];
+const DEV=['iPhone 13','iPhone 15','Samsung A54','Samsung S23','Xiaomi Redmi 12','Motorola G84'];
+const r0=rng(7);
+const CUST=Array.from({length:60},()=>({n:pick(r0,FN)+' '+pick(r0,LN),card:String(1000+Math.floor(r0()*9000)),city:pick(r0,CITIES),p90:Math.round(60+r0()*340),dev:pick(r0,DEV)}));
+
+function normal(r){
+ const c=pick(r,CUST),m=pick(r,NORMAL),tf=m.startsWith('Transferencia'),[lo,hi]=MER[m];
+ const amt=+(lo+r()*(hi-lo)*.8).toFixed(2);
+ return {c,m,ch:tf?'Transferencia':(r()<.6?'Visa':'Mastercard'),amt,city:c.city,pat:'legit',
+  f:{merch_new:r()<.1,dist:r()<.03?60+r()*200:r()*15,dev_new:r()<.03,vel10:Math.floor(r()*3),cards10:1,small10:0,dest_new:tf&&r()<.2}};
+}
+const BASE={merch_new:false,dist:0,dev_new:false,vel10:1,cards10:1,small10:0,dest_new:false};
+function scen(k,r,j){
+ const N=x=>j?x*(.75+r()*.5):x;
+ const T=(c,m,ch,amt,city,f)=>({c,m,ch,amt:+amt.toFixed(2),city,pat:k,f:{...BASE,...f}});
+ if(k==='amount'){const c=pick(r,CUST);return [T(c,'Farmacia La Salud',r()<.5?'Visa':'Mastercard',N(4800+r()*400),c.city,{})]}
+ if(k==='hotel'){return [0,1,2,3].map(i=>T(pick(r,CUST),'Hotel Brisa Marina',r()<.5?'Visa':'Mastercard',280+r()*180,'Colón',{merch_new:true,cards10:Math.max(1,Math.round(N(i+1)))}))}
+ if(k==='apple'){return [0,1,2,3].map(i=>{const c=pick(r,CUST);const t=T(c,'Apple',r()<.5?'Visa':'Mastercard',pick(r,[.99,2.99,9.99,14.99]),c.city,{cards10:i+1});t.pat='legit';return t})}
+ if(k==='test'){const c=pick(r,CUST);return [0,1,2,3,4].map(i=>T(c,'Tienda Online XZ','Visa',.5+r()*1.4,'En línea',{merch_new:true,dev_new:true,vel10:Math.round(N(i+2)),small10:i+1}))}
+ if(k==='travel'){const c=CUST.find(x=>x.city==='Ciudad de Panamá');return [T(c,'Electrónica Andina','Visa',c.p90*N(3),'Bogotá',{merch_new:true,dev_new:true,dist:N(760)})]}
+ if(k==='mule'){const c=pick(r,CUST);return [T(c,'Transferencia a cuenta nueva','Transferencia',N(2400),c.city,{merch_new:true,dev_new:true,dest_new:true})]}
+ if(k==='subtle'){const c=pick(r,CUST);return [T(c,'Joyería Marbella','Mastercard',c.p90*N(1.6),c.city,{merch_new:true,dev_new:true})]}
+}
+
+/* model */
+const fv=(t,k)=>k==='amt_merch'?t.amt/MER[t.m][1]:k==='amt_ratio'?t.amt/t.c.p90:k==='cards_ratio'?t.f.cards10/MER[t.m][2]:t.f[k];
+const FEATS=[
+ ['amt_merch','Monto frente a lo normal del comercio',v=>v>1?Math.min(3,1.1*Math.log2(v)):-.2],
+ ['amt_ratio','Monto frente a lo normal del cliente',v=>v>1?Math.min(2,.7*Math.log2(v)):-.2],
+ ['cards_ratio','Tarjetas distintas en el comercio',v=>v>1.5?.9*Math.log2(v):-.1],
+ ['merch_new','Comercio nuevo para el cliente',v=>v?.8:-.15],
+ ['dev_new','Dispositivo nuevo',v=>v?.7:-.1],
+ ['dist','Distancia desde la transacción anterior',v=>v>300?1.4*Math.min(1,v/800):0],
+ ['vel10','Transacciones del cliente en 10 min',v=>v>3?.35*(v-3):0]
+];
+const SENS={c:{n:'Conservadora',R:.85,V:.6,d:'Bloquea solo cuando el modelo está muy seguro. Menos clientes afectados, más fraude pasa a revisión.'},b:{n:'Balanceada',R:.7,V:.45,d:'Punto de partida recomendado.'},e:{n:'Estricta',R:.55,V:.3,d:'Bloquea antes. Atrapa más fraude, pero afecta a más clientes legítimos.'}};
+let sens='b';
+
+/* rules in business language */
+const VARS={
+ amt:{l:'Monto (USD)',t:'n'},amt_merch:{l:'Monto frente a lo normal del comercio (veces)',t:'n'},amt_ratio:{l:'Monto frente a lo normal del cliente (veces)',t:'n'},
+ cards10:{l:'Tarjetas distintas en el comercio en 10 min',t:'n'},vel10:{l:'Transacciones del cliente en 10 min',t:'n'},small10:{l:'Cobros menores a USD 2 en 10 min',t:'n'},
+ dist:{l:'Distancia desde la transacción anterior (km)',t:'n'},merch_new:{l:'Comercio nuevo para el cliente',t:'b'},dev_new:{l:'Dispositivo nuevo',t:'b'},
+ dest_new:{l:'Cuenta destino nueva',t:'b'},trusted:{l:'Comercio de confianza',t:'b'},ch:{l:'Canal',t:'c',o:['Visa','Mastercard','Transferencia']}
+};
+const gv=(t,v)=>v==='amt'?t.amt:v==='trusted'?TRUST.includes(t.m):v==='ch'?t.ch:v==='dest_new'?!!t.f.dest_new:(v in t.f?t.f[v]:fv(t,v));
+function cm(t,c){const v=gv(t,c.v),T=VARS[c.v].t;if(T==='n'){const x=+c.x;return c.op==='>'?v>x:c.op==='≥'?v>=x:v<x}if(T==='b')return v===(c.x==='sí');return v===c.x}
+const cs=c=>{const V=VARS[c.v],l=V.l.replace(/ \(.*\)/,'').toLowerCase();return V.t==='n'?`${l} ${c.op} ${c.x}`:V.t==='b'?(c.x==='sí'?l:'no es '+l):`${l}: ${c.x}`};
+const ACT={R:'Bloquear',V:'Enviar a revisión',N:'Solo alertar'};
+const STL={on:'Activa',test:'En prueba',off:'Apagada'};
+let RULES=[
+ {id:1,name:'Comercio desconocido cobra a varias tarjetas',conds:[{v:'merch_new',op:'es',x:'sí'},{v:'cards10',op:'≥',x:3},{v:'trusted',op:'es',x:'no'}],act:'R',st:'on'},
+ {id:2,name:'Viaje imposible',conds:[{v:'dist',op:'>',x:500}],act:'R',st:'on'},
+ {id:3,name:'Prueba de tarjeta',conds:[{v:'small10',op:'≥',x:4}],act:'R',st:'on'},
+ {id:4,name:'Dispositivo nuevo y monto alto para el cliente',conds:[{v:'dev_new',op:'es',x:'sí'},{v:'amt_ratio',op:'>',x:2}],act:'V',st:'on'},
+ {id:5,name:'Transferencia alta a cuenta nueva',conds:[{v:'ch',op:'es',x:'Transferencia'},{v:'amt',op:'>',x:1000},{v:'dest_new',op:'es',x:'sí'}],act:'R',st:'test'}
+];
+let nextId=6;
+const LOG=[{at:'2 dic',who:'Insbuilt y Riesgo',what:'Reglas iniciales del levantamiento'}];
+
+/* modules */
+const MODS={base:true,ml:true,ia:true,cas:true,rep:false,kpi:true};
+const MODDEF=[
+ ['base','Monitoreo y bloqueo con reglas','La base. Decide cada transacción en tiempo real con las reglas que administra Riesgo, y muestra el monitoreo en vivo.','Siempre incluido.'],
+ ['ml','Score de ML','Un modelo que aprende el comportamiento normal de clientes y comercios y detecta lo que las reglas no cubren.','Sin él, solo deciden las reglas: desaparece la columna Riesgo y la sensibilidad del modelo.'],
+ ['ia','Explicación con IA','Cada caso trae un reporte en lenguaje claro, redactado a partir de los datos de la transacción.','Sin él, el detalle muestra solo los datos y las reglas.'],
+ ['cas','Gestión de casos','Bandeja de casos, aprobación manual o confirmación de fraude, y aprendizaje del modelo con esas decisiones.','Sin él, los bloqueos se ven, pero se gestionan por fuera.'],
+ ['rep','Reportes regulatorios','Reporte por transacción para auditoría y reporte mensual de debida diligencia.','Agrega «Copiar reporte para auditoría» en cada caso.'],
+ ['kpi','Indicadores de negocio','% de fraude interceptado, USD evitados y clientes afectados, para Riesgo y la junta.','Sin él, se oculta la fila de indicadores.']
+];
+const PRESETS={arr:['Arranque',['base','cas']],rec:['Recomendado',['base','ml','ia','cas','kpi']],com:['Completo',['base','ml','ia','cas','rep','kpi']]};
+
+/* decision: the model and the active rules each propose; the strictest wins */
+const RANK={A:0,V:1,R:2};
+function evalTx(t){
+ const con=FEATS.map(([k,l,fn])=>{const v=fv(t,k);return{k,l,v,c:fn(v)}});
+ const ml=sig(-3.2+con.reduce((s,x)=>s+x.c,0));
+ const th=SENS[sens];
+ const md=MODS.ml?(ml>=th.R?'R':ml>=th.V?'V':'A'):'A';
+ const hits=RULES.filter(r=>r.st!=='off'&&r.conds.every(c=>cm(t,c)));
+ const rd=hits.filter(r=>r.st==='on'&&r.act!=='N').reduce((d,r)=>RANK[r.act]>RANK[d]?r.act:d,'A');
+ const dec=RANK[rd]>RANK[md]?rd:md;
+ const by=dec==='A'?null:md===dec&&rd===dec?'both':md===dec?'model':'rule';
+ return{ml,con,md,hits,dec,by};
+}
+
+/* 30-day history for testing rules */
+const HIST=(()=>{const r=rng(42),h=[];
+ for(let i=0;i<4420;i++)h.push(normal(r));
+ for(let i=0;i<8;i++){const t=normal(r);t.m='Comercio en el exterior';t.f.dist=520+r()*380;t.f.merch_new=true;t.amt=+(t.c.p90*(1+r()*.6)).toFixed(2);h.push(t)}
+ for(let i=0;i<24;i++){const t=normal(r);t.m=pick(r,['Amazon','Ferretería El Puente','Supermercado Central']);t.ch='Visa';t.f.dev_new=true;t.amt=+Math.min(t.c.p90*(1.5+r()*2),MER[t.m][1]*2).toFixed(2);t.f.merch_new=r()<.5;h.push(t)}
+ [['amount',4],['hotel',3],['test',2],['travel',6],['mule',5],['subtle',5]].forEach(([k,n])=>{for(let i=0;i<n;i++){const b=scen(k,r,1);(k==='hotel'?b.slice(2):k==='test'?b.slice(3):b).forEach(t=>h.push(t))}});
+ return h})();
+const NF=HIST.filter(t=>t.pat!=='legit').length,NL=HIST.length-NF;
+function policyStats(){let c=0,u=0,fp=0;for(const t of HIST){const d=evalTx(t).dec;if(t.pat==='legit'){if(d!=='A')fp++}else if(d!=='A'){c++;u+=t.amt}}return{c,u,fp}}
+function ruleStats(r){let f=0,l=0;for(const t of HIST)if(r.conds.every(c=>cm(t,c)))t.pat==='legit'?l++:f++;return{f,l}}
+
+/* live state */
+const live=[];let paused=false,sinceFraud=0,nextAuto=22,labels=37,alertQ=[],STATS;
+const prevR=3,prevUsd=1960;
+const now0=new Date(),curH0=now0.getHours();
+const CURVE=[12,8,5,4,4,9,22,44,70,86,94,110,128,116,96,88,92,104,120,112,88,62,40,22];
+const ri=rng(11);
+const H=CURVE.map((v,i)=>i<curH0?Math.round(v*(.85+ri()*.3)):i===curH0?Math.round(v*now0.getMinutes()/60):null);
+const FH=Array(24).fill(0);[curH0-5,curH0-2].forEach(h=>{if(h>=0)FH[h]++});
+
+function add(t,at){const r=evalTx(t);const e={id:live.length+1,t,r,at:at||new Date(),st:r.dec==='A'?null:'pend',ms:Math.round(40+Math.random()*80)};
+ live.unshift(e);if(!at){const h=e.at.getHours();for(let i=0;i<h;i++)if(H[i]==null)H[i]=0;H[h]=(H[h]||0)+1;if(r.dec==='R'){FH[h]++;alertQ.unshift(e);showAlert(true)}}return e}
+
+/* rendering */
+const SL={A:'Aprobada',V:'En revisión',R:'Bloqueada · fraude'};
+function stPill(e){if(e.st==='ok')return'<span class="pill pOK">Aprobada manualmente</span>';if(e.st==='fraud')return'<span class="pill pF">Fraude confirmado</span>';return`<span class="pill p${e.r.dec}">${SL[e.r.dec]}</span>`}
+const row=(e,fresh)=>`<tr data-id="${e.id}" class="${e.r.dec==='R'&&e.st!=='ok'?'R':''}${fresh?' new':''}"><td>${hm(e.at)}</td><td>${esc(e.t.c.n)}<div class="sub">•••• ${e.t.c.card}</div></td><td>${esc(e.t.m)}</td><td>${esc(e.t.city)}</td><td>${e.t.ch}</td><td class="n">${usd(e.t.amt)}</td><td class="n ml">${Math.round(e.r.ml*100)}%</td><td>${stPill(e)}</td></tr>`;
+function drawTable(fresh){$('#rows').innerHTML=live.slice(0,60).map((e,i)=>row(e,fresh&&i===0)).join('')}
+function drawKpis(){
+ const tot=H.reduce((s,v)=>s+(v||0),0),R=live.filter(e=>e.r.dec==='R'),pend=live.filter(e=>e.st==='pend').length;
+ $('#pend').textContent=MODS.cas&&pend?`(${pend})`:'';
+ if(!MODS.kpi){$('#kp').innerHTML='';return}
+ $('#kp').innerHTML=[['Transacciones hoy',tot.toLocaleString('en-US')],['Bloqueadas hoy',R.length+prevR,1],['Fraude evitado hoy',usd(Math.round(R.reduce((s,e)=>s+e.t.amt,0)+prevUsd)),1],['En revisión',live.filter(e=>e.r.dec==='V'&&e.st==='pend').length],['Fraude interceptado, 30 días',Math.round(STATS.c/NF*100)+'%']].map(([l,v,h])=>`<div class="kpi ${h?'hot':''}"><b>${v}</b><small>${l}</small></div>`).join('');
+}
+function ticks(mx){const st=Math.max(5,Math.ceil(mx/4/5)*5);const a=[];for(let v=0;v<mx;v+=st)a.push(v);return a}
+function drawCh1(){const s=$('#ch1'),w=s.clientWidth||600,h=210,p={l:34,r:14,t:24,b:24};
+ const vals=H.filter(v=>v!=null),mx=Math.max(10,...vals)*1.2;
+ const x=i=>p.l+i*(w-p.l-p.r)/23,y=v=>h-p.b-v/mx*(h-p.t-p.b);
+ let g='';for(const v of ticks(mx))g+=`<line x1="${p.l}" x2="${w-p.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--ln)"/><text x="${p.l-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+ for(let i=0;i<24;i+=w<420?6:3)g+=`<text x="${x(i)}" y="${h-6}" text-anchor="middle">${String(i).padStart(2,'0')}:00</text>`;
+ const pts=H.map((v,i)=>v==null?null:[x(i),y(v)]).filter(Boolean);
+ const d=pts.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join('');
+ const L=pts.at(-1),P=pts.at(-2)||L,ds=pts.slice(0,-1).map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join('');
+ g+=`<path d="${d}L${L[0]} ${h-p.b}L${pts[0][0]} ${h-p.b}Z" fill="var(--sky)" opacity=".3"/><path d="${ds}" fill="none" stroke="var(--pi)" stroke-width="2"/><path d="M${P[0]} ${P[1]}L${L[0]} ${L[1]}" fill="none" stroke="var(--pi)" stroke-width="2" stroke-dasharray="4 4"/>`;
+ g+=`<circle cx="${L[0]}" cy="${L[1]}" r="5" fill="var(--pi)"/><text x="${Math.min(L[0],w-40)}" y="${L[1]-10}" text-anchor="middle" style="fill:var(--pi);font-weight:700">${H[pts.length-1]} en curso</text>`;
+ FH.forEach((f,i)=>{if(f&&H[i]!=null)g+=`<circle cx="${x(i)}" cy="${y(H[i])}" r="${7+Math.min(3,f)}" fill="var(--pink)" stroke="var(--panel)" stroke-width="2"/><text x="${x(i)}" y="${y(H[i])+4}" text-anchor="middle" style="fill:#fff;font-weight:700;font-size:11px">${f}</text>`});
+ s.setAttribute('viewBox',`0 0 ${w} ${h}`);s.innerHTML=g}
+function drawCh2(){const s=$('#ch2'),w=s.clientWidth||600,h=210,p={l:62,r:14,t:14,b:14};
+ const ser=live.slice(0,80).reverse(),n=Math.max(ser.length,2);
+ const lo=Math.log10(.5),hi=Math.log10(Math.max(1000,...ser.map(e=>e.t.amt))*1.6);
+ const x=i=>p.l+i*(w-p.l-p.r)/(n-1),y=v=>h-p.b-(Math.log10(Math.max(v,.5))-lo)/(hi-lo)*(h-p.t-p.b);
+ let g='';[[1,'USD 1'],[10,'USD 10'],[100,'USD 100'],[1000,'USD 1 mil'],[10000,'USD 10 mil']].forEach(([v,l])=>{if(Math.log10(v)<hi)g+=`<line x1="${p.l}" x2="${w-p.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--ln)"/><text x="${p.l-6}" y="${y(v)+4}" text-anchor="end">${l}</text>`});
+ g+=`<path d="${ser.map((e,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(e.t.amt).toFixed(1)).join('')}" fill="none" stroke="var(--mu)" stroke-opacity=".35"/>`;
+ const av=ser.map((e,i)=>{const sl=ser.slice(Math.max(0,i-19),i+1);return sl.reduce((s,q)=>s+q.t.amt,0)/sl.length});
+ g+=`<path d="${av.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)).join('')}" fill="none" stroke="var(--blu)" stroke-width="2.5"/>`;
+ ser.forEach((e,i)=>{const d=e.st==='ok'?'A':e.r.dec;g+=d==='R'?`<circle cx="${x(i)}" cy="${y(e.t.amt)}" r="7" fill="var(--pink)" stroke="var(--panel)" stroke-width="2"/>`:d==='V'?`<circle cx="${x(i)}" cy="${y(e.t.amt)}" r="5" fill="var(--blu)" stroke="var(--panel)" stroke-width="1.5"/>`:`<circle cx="${x(i)}" cy="${y(e.t.amt)}" r="2.6" fill="var(--mu)"/>`});
+ s.setAttribute('viewBox',`0 0 ${w} ${h}`);s.innerHTML=g;
+ $('#avg').textContent='Promedio actual: '+usd(Math.round(av.at(-1)||0))}
+function showAlert(pop){const a=$('#alert');const q=alertQ.filter(e=>e.st==='pend');if(!q.length){a.hidden=true;return}
+ const e=q[0];a.hidden=false;a.className='alert'+(pop?' pop':'');
+ a.innerHTML=`<b>Fraude bloqueado</b><span>${esc(e.t.m)} · ${usd(e.t.amt)} · ${esc(e.t.c.n)} · ${hm(e.at)}${q.length>1?` · y ${q.length-1} más sin revisar`:''}</span><button class="w" data-open="${e.id}">Ver detalle</button><button id="adis">Cerrar</button>`;
+ $('#adis').onclick=()=>{alertQ=[];a.hidden=true}}
+function drawCases(){const cs=live.filter(e=>e.r.dec!=='A'||e.st);
+ $('#ck').innerHTML=[['Pendientes',cs.filter(e=>e.st==='pend').length,1],['Bloqueadas',cs.filter(e=>e.r.dec==='R').length],['En revisión',cs.filter(e=>e.r.dec==='V').length],['Decisiones que reentrenan el modelo',labels]].map(([l,v,h])=>`<div class="kpi ${h?'hot':''}"><b>${v}</b><small>${l}</small></div>`).join('');
+ $('#crows').innerHTML=cs.map(e=>row(e,false)).join('')||'<tr><td colspan="8" class="sub">Sin casos todavía.</td></tr>';
+ $('#casnote').textContent=MODS.cas?'Abra un caso para aprobarlo manualmente o confirmar el fraude.':'La gestión de casos no está en el plan actual: los bloqueos se ven aquí, pero se gestionan por fuera de la consola.'}
+function refresh(fresh){drawTable(fresh);drawKpis();drawCh1();drawCh2();if(!$('#v-cas').hidden)drawCases();$$('.ml').forEach(el=>el.hidden=!MODS.ml)}
+
+/* detail report */
+function phrases(e){const t=e.t,m=MER[t.m];
+ const P={
+  amt_merch:()=>`${t.m} normalmente recibe pagos de hasta ${usd(m[1])} y esta fue por ${usd(t.amt)}, unas ${Math.round(t.amt/m[1])} veces más`,
+  amt_ratio:()=>`el cliente suele gastar hasta ${usd(t.c.p90)} por transacción y esta fue de ${usd(t.amt)}`,
+  cards_ratio:()=>`${t.m} cobró a ${t.f.cards10} tarjetas distintas en 10 minutos, cuando lo normal para este comercio es ${m[2]<1?'menos de una':m[2]}`,
+  merch_new:()=>`el cliente nunca había comprado en este comercio`,
+  dev_new:()=>`se hizo desde un dispositivo que el cliente no había usado antes (normalmente usa un ${t.c.dev})`,
+  dist:()=>`hace 25 minutos la tarjeta se usó en ${t.c.city}, a ${Math.round(t.f.dist)} km de ${t.city}`,
+  vel10:()=>`el cliente hizo ${t.f.vel10} transacciones en 10 minutos`};
+ return e.r.con.filter(c=>c.c>.3).sort((a,b)=>b.c-a.c).map(c=>P[c.k]())}
+const TODO={amount:'Contactar al cliente por un canal conocido. Si no reconoce el cobro, mantener el bloqueo y reemitir la tarjeta.',hotel:'Contactar a los titulares afectados y evaluar bloquear el comercio para toda la billetera.',test:'Bloquear la tarjeta y emitir una nueva: los cobros pequeños suelen anteceder a un cobro grande.',travel:'Confirmar con el cliente. Si no está de viaje, mantener el bloqueo y reemitir la tarjeta.',mule:'Retener la transferencia y confirmar con el cliente antes de liberarla.',subtle:'Confirmar con el cliente antes de autorizar.',legit:'Revisar con el cliente si hay dudas.'};
+function report(e){const t=e.t,ph=phrases(e);const verb=e.r.dec==='R'?'se bloqueó como posible fraude':e.r.dec==='V'?'se envió a revisión':'se aprobó';
+ const rl=e.r.hits.filter(r=>r.st==='on');
+ const p1=e.r.dec==='A'&&!ph.length?'Esta transacción se aprobó: el monto, el comercio, el dispositivo y la ubicación coinciden con el comportamiento habitual del cliente.':`Esta transacción ${verb} porque ${ph[0]||'cumplió una regla configurada por Riesgo'}.`;
+ const p2=ph.length>1?` Además, ${ph.slice(1,3).join(', y ')}.`:'';
+ const p3=rl.length?`<p>También coincide con ${rl.length>1?'las reglas':'la regla'} ${rl.map(r=>'«'+esc(r.name)+'»').join(' y ')}.</p>`:'';
+ return`<p>${esc(p1+p2)}</p>${p3}${e.r.dec==='A'?'':`<p><b>Qué hacer:</b> ${TODO[t.pat]||TODO.legit}</p>`}`}
+function openDet(id){const e=live.find(x=>x.id===+id);if(!e)return;const t=e.t,m=MER[t.m],r=e.r,th=SENS[sens];
+ const hi=k=>{const c=r.con.find(x=>x.k===k);return MODS.ml&&c&&c.c>.3?'hi':''};
+ const by={rule:'una regla de Riesgo',model:'el modelo',both:'el modelo y una regla'}[r.by];
+ let h=`<div class="dhead"><div><span class="sub">Transacción #${String(e.id).padStart(5,'0')} · ${hm(e.at)}</span><h3 id="dtitle">${esc(t.m)} · ${usd(t.amt)}</h3><div style="margin-top:6px">${stPill(e)}${by?` <span class="sub">Decidió ${by} en ${e.ms} ms</span>`:''}</div></div><button class="x" id="dx" aria-label="Cerrar">✕</button></div>
+ <div class="facts"><div>Cliente<b>${esc(t.c.n)}</b></div><div>Tarjeta<b>${t.ch} •••• ${t.c.card}</b></div><div>Ubicación<b>${esc(t.city)}</b></div><div>Dispositivo<b>${t.f.dev_new?'Nuevo':t.c.dev}</b></div></div>`;
+ h+=`<div class="sec"><h4>${MODS.ia?'Por qué · reporte generado con IA a partir de los datos de abajo':'Por qué'}</h4>`+(MODS.ia?`<div class="report">${report(e)}</div>`:`<div class="muted">La explicación en lenguaje claro es parte del módulo «Explicación con IA». Con el plan actual, el analista ve los datos y las reglas de abajo.</div>`)+`</div>`;
+ if(MODS.ml)h+=`<div class="sec"><h4>Lo que vio el modelo · versión 1.3</h4>
+  <div style="display:flex;justify-content:space-between;font-size:14px"><span>Probabilidad de fraude</span><b>${Math.round(r.ml*100)}%</b></div>
+  <div class="gauge"><i style="width:${r.ml*100}%"></i><s style="left:${th.V*100}%"></s><s style="left:${th.R*100}%"></s></div>
+  <p class="sub" style="margin:0">Sensibilidad ${th.n.toLowerCase()}: revisión desde ${Math.round(th.V*100)}% y bloqueo desde ${Math.round(th.R*100)}% (marcas oscuras).</p></div>`;
+ h+=`<div class="sec"><h4>Esta transacción frente a lo normal</h4><table class="cmp"><thead><tr><th>Dato</th><th>Esta transacción</th><th>Lo normal</th></tr></thead><tbody>
+  <tr class="${hi('amt_merch')}"><td>Monto, frente al comercio</td><td>${usd(t.amt)}</td><td>Hasta ${usd(m[1])} en ${esc(t.m)}</td></tr>
+  <tr class="${hi('amt_ratio')}"><td>Monto, frente al cliente</td><td>${usd(t.amt)}</td><td>Hasta ${usd(t.c.p90)}</td></tr>
+  <tr class="${hi('cards_ratio')}"><td>Tarjetas distintas en el comercio, 10 min</td><td>${t.f.cards10}</td><td>${m[2]<1?'Menos de 1':m[2]}</td></tr>
+  <tr class="${hi('vel10')}"><td>Transacciones del cliente, 10 min</td><td>${t.f.vel10}</td><td>1 a 2</td></tr>
+  <tr class="${hi('merch_new')}"><td>Comercio</td><td>${t.f.merch_new?'Nuevo para el cliente':'Ya conocido'}</td><td>Comercios habituales</td></tr>
+  <tr class="${hi('dev_new')}"><td>Dispositivo</td><td>${t.f.dev_new?'Nuevo':t.c.dev}</td><td>${t.c.dev}</td></tr>
+  <tr class="${hi('dist')}"><td>Ubicación</td><td>${esc(t.city)}${t.f.dist>300?` · ${Math.round(t.f.dist)} km de la anterior`:''}</td><td>${esc(t.c.city)}</td></tr>
+ </tbody></table></div>`;
+ if(MODS.ml)h+=`<div class="sec"><h4>Peso de cada dato en el riesgo</h4>${[...r.con].sort((a,b)=>Math.abs(b.c)-Math.abs(a.c)).map(c=>`<div class="cb"><span>${c.l}</span><span class="tr"><i style="width:${Math.min(100,Math.abs(c.c)/3*100)}%;background:${c.c>0?'var(--pink)':'var(--sky)'}"></i></span></div>`).join('')}<p class="sub" style="margin:6px 0 0">Rosado sube el riesgo, celeste lo baja. Es el aporte que calcula el modelo para esta transacción (valores SHAP).</p></div>`;
+ h+=`<div class="sec"><h4>Reglas</h4><ul class="r">${r.hits.map(x=>`<li>${esc(x.name)} · ${ACT[x.act].toLowerCase()}${x.st==='test'?' <span class="sub">(en prueba: solo se registró)</span>':''}</li>`).join('')||'<li class="sub">Ninguna regla coincidió.</li>'}</ul></div>`;
+ h+=`<div class="sec"><h4>Decisión del analista</h4>`;
+ if(!MODS.cas)h+=`<div class="muted">Aprobar o confirmar desde aquí es parte del módulo «Gestión de casos».</div>`;
+ else if(e.st==='ok')h+=`<p style="margin:0">Aprobada manualmente por Analista Riesgo · ${esc(e.why)}${e.note?` · «${esc(e.note)}»`:''}</p><p class="sub">La decisión quedó en la bitácora y se usará para reentrenar el modelo.</p>`;
+ else if(e.st==='fraud')h+=`<p style="margin:0">Fraude confirmado por Analista Riesgo.</p><p class="sub">La decisión quedó en la bitácora y se usará para reentrenar el modelo.</p>`;
+ else h+=`<div class="actions">${r.dec==='A'?`<button class="btn bad" id="dfr">Marcar como fraude</button>`:`<button class="btn ok" id="dap">Aprobar manualmente</button><button class="btn bad" id="dfr">Confirmar fraude</button>`}</div>
+  <form class="apf" id="apf" hidden><label for="apw" class="sub">Motivo de la aprobación</label><select id="apw"><option>El cliente confirmó la compra</option><option>Comercio verificado</option><option>Falsa alarma del modelo o de la regla</option><option>Otro</option></select><label for="apn" class="sub">Nota (opcional)</label><input id="apn" placeholder="Ej.: llamada al cliente 10:42"><div class="actions" style="margin:0"><button class="btn pri" type="submit">Confirmar aprobación</button><button class="btn" type="button" id="apc">Cancelar</button></div></form>`;
+ h+=`</div>`;
+ if(MODS.rep)h+=`<div class="sec"><button class="btn" id="dcp">Copiar reporte para auditoría</button></div>`;
+ $('#dr').innerHTML=h;$('#ov').hidden=false;$('#dx').focus();
+ $('#dx').onclick=closeDet;
+ if($('#dap'))$('#dap').onclick=()=>{$('#apf').hidden=false;$('#apw').focus()};
+ if($('#apc'))$('#apc').onclick=()=>{$('#apf').hidden=true};
+ if($('#apf'))$('#apf').onsubmit=ev=>{ev.preventDefault();e.st='ok';e.why=$('#apw').value;e.note=$('#apn').value.trim();labels++;toast('Transacción aprobada. El cliente puede reintentar el pago.');openDet(e.id);refresh();showAlert()};
+ if($('#dfr'))$('#dfr').onclick=()=>{e.st='fraud';labels++;toast('Fraude confirmado. Queda como ejemplo para reentrenar el modelo.');openDet(e.id);refresh();showAlert()};
+ if($('#dcp'))$('#dcp').onclick=async()=>{const txt=`Reporte de decisión · Quantia\nTransacción #${e.id} · ${e.at.toLocaleString('es-PA')}\n${t.m} · ${usd(t.amt)} · ${t.ch} •••• ${t.c.card} · ${t.city}\nDecisión: ${SL[r.dec]}${MODS.ml?` · probabilidad de fraude ${Math.round(r.ml*100)}% · modelo 1.3`:''}\nReglas: ${r.hits.map(x=>x.name+' ('+STL[x.st]+')').join('; ')||'ninguna'}\nAnalista: ${e.st==='ok'?'aprobada manualmente, '+e.why:e.st==='fraud'?'fraude confirmado':'pendiente'}`;try{await navigator.clipboard.writeText(txt);toast('Reporte copiado.')}catch(_){toast('No se pudo copiar en este navegador.')}};
+}
+function closeDet(){$('#ov').hidden=true}
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeDet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ov').hidden)closeDet()});
+document.addEventListener('click',e=>{const op=e.target.closest('[data-open]');const tr=e.target.closest('tbody tr[data-id]');if(op)openDet(op.dataset.open);else if(tr)openDet(tr.dataset.id)});
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3200)}
+
+/* rules screen */
+const stamp=()=>'hoy '+new Date().toLocaleTimeString('es-PA',{hour:'2-digit',minute:'2-digit',hour12:false});
+const logc=what=>LOG.push({at:stamp(),who:'Admin Riesgo',what});
+let sugDone=false,B=null;
+function drawRules(){STATS=policyStats();
+ $('#rsum').innerHTML=`<div class="kpi hot"><b>${Math.round(STATS.c/NF*100)}%</b><small>Fraude interceptado en los últimos 30 días (${STATS.c} de ${NF})</small></div><div class="kpi"><b>${usd(Math.round(STATS.u))}</b><small>Fraude evitado en esos 30 días</small></div><div class="kpi"><b>${STATS.fp}</b><small>Clientes legítimos bloqueados o en revisión (de ${NL.toLocaleString('en-US')})</small></div>`;
+ $('#sensbox').hidden=!MODS.ml;$('#sug').hidden=!MODS.ml;
+ $('#sens').innerHTML=Object.entries(SENS).map(([k,v])=>`<button data-sens="${k}" aria-pressed="${k===sens}">${v.n}</button>`).join('');
+ $('#sensd').textContent=SENS[sens].d;
+ $('#rlist').innerHTML=RULES.map(r=>{const s=ruleStats(r),today=live.filter(e=>e.r.hits.some(x=>x.id===r.id)).length;return`<div class="rc ${r.st==='off'?'off':''}"><div class="top"><span class="nm">${esc(r.name)}</span><span class="pill ${r.st==='on'?'pR':r.st==='test'?'pV':'pA'}">${STL[r.st]}</span></div>
+  <div class="if">Si ${r.conds.map(c=>`<em>${esc(cs(c))}</em>`).join(' y ')} → <b>${ACT[r.act].toLowerCase()}</b></div>
+  <div class="ctl"><select data-st="${r.id}" aria-label="Estado de ${esc(r.name)}">${Object.entries(STL).map(([k,v])=>`<option value="${k}"${r.st===k?' selected':''}>${v}</option>`).join('')}</select><select data-act="${r.id}" aria-label="Acción de ${esc(r.name)}">${Object.entries(ACT).map(([k,v])=>`<option value="${k}"${r.act===k?' selected':''}>${v}</option>`).join('')}</select></div>
+  <div class="sub" style="margin-top:6px">Últimos 30 días: habría marcado ${s.f+s.l} transacciones, ${s.f} fraudes y ${s.l} legítimas · hoy: ${today}</div></div>`}).join('');
+ $('#log').innerHTML=LOG.map(l=>`<li>${l.at} · ${esc(l.who)} · ${esc(l.what)}</li>`).reverse().join('');
+ $('#sug').innerHTML=sugDone?'<p class="sub" style="margin:0">La sugerencia del modelo se creó como regla en prueba.</p>':`<h3>Sugerencia del modelo</h3><p style="margin:0 0 6px;font-size:14px">El modelo encontró fraudes que hoy no cubre ninguna regla: <b>comercio nuevo, dispositivo nuevo y monto mayor a 1,4 veces lo normal del cliente</b>.</p><button class="btn pri" id="sugok">Crear como regla en prueba</button>`;
+}
+function drawBuilder(){if(!B){$('#bld').innerHTML='';return}
+ const vo=sel=>Object.entries(VARS).map(([k,v])=>`<option value="${k}"${k===sel?' selected':''}>${v.l}</option>`).join('');
+ const val=(c,i)=>{const T=VARS[c.v].t;return T==='n'?`<input inputmode="decimal" data-cx="${i}" value="${esc(c.x)}" aria-label="Valor">`:`<select data-cx="${i}" aria-label="Valor">${(T==='b'?['sí','no']:VARS[c.v].o).map(o=>`<option${o===c.x?' selected':''}>${o}</option>`).join('')}</select>`};
+ const ops=(c,i)=>`<select data-cop="${i}" aria-label="Comparación">${(VARS[c.v].t==='n'?['>','≥','<']:['es']).map(o=>`<option${o===c.op?' selected':''}>${o}</option>`).join('')}</select>`;
+ const s=ruleStats(B);
+ $('#bld').innerHTML=`<form class="bld" id="bf"><h3 style="margin:0">Nueva regla</h3>
+  <label class="sub" for="bn">Nombre</label><input id="bn" value="${esc(B.name)}">
+  <span class="sub">Si se cumple todo esto:</span>
+  ${B.conds.map((c,i)=>`<div class="crow"><select data-cv="${i}" aria-label="Dato">${vo(c.v)}</select>${ops(c,i)}${val(c,i)}<button type="button" data-cdel="${i}" aria-label="Quitar condición">✕</button></div>`).join('')}
+  <button type="button" class="btn" id="badd">Agregar condición</button>
+  <label class="sub" for="bact">Entonces</label><select id="bact">${Object.entries(ACT).map(([k,v])=>`<option value="${k}"${B.act===k?' selected':''}>${v}</option>`).join('')}</select>
+  <div class="test">Probada con los últimos 30 días: habría marcado <b>${s.f+s.l}</b> transacciones, <b>${s.f}</b> fraudes confirmados y <b>${s.l}</b> legítimas.</div>
+  <div class="actions" style="margin:0"><button class="btn" type="submit" data-mode="test">Guardar en prueba</button><button class="btn pri" type="submit" data-mode="on">Guardar y activar</button><button class="btn" type="button" id="bcan">Cancelar</button></div></form>`;
+}
+$('#newr').onclick=()=>{B={name:'Monto muy alto para el comercio',conds:[{v:'amt_merch',op:'>',x:5}],act:'V'};drawBuilder();$('#bn').focus()};
+$('#v-rul').addEventListener('change',e=>{const d=e.target.dataset;
+ if(d.st){const r=RULES.find(x=>x.id==d.st);r.st=e.target.value;logc(`cambió «${r.name}» a ${STL[r.st].toLowerCase()}`);drawRules();toast('Cambio aplicado. La siguiente transacción ya se evalúa así.');return}
+ if(d.act){const r=RULES.find(x=>x.id==d.act);r.act=e.target.value;logc(`cambió la acción de «${r.name}» a ${ACT[r.act].toLowerCase()}`);drawRules();toast('Cambio aplicado. La siguiente transacción ya se evalúa así.');return}
+ if(!B)return;
+ if(d.cv!==undefined){const c=B.conds[+d.cv];c.v=e.target.value;const T=VARS[c.v].t;c.op=T==='n'?'>':'es';c.x=T==='n'?1:T==='b'?'sí':VARS[c.v].o[0]}
+ else if(d.cop!==undefined)B.conds[+d.cop].op=e.target.value;
+ else if(d.cx!==undefined)B.conds[+d.cx].x=e.target.value;
+ else if(e.target.id==='bact')B.act=e.target.value;
+ else if(e.target.id==='bn'){B.name=e.target.value;return}
+ drawBuilder()});
+$('#v-rul').addEventListener('input',e=>{if(B&&e.target.id==='bn')B.name=e.target.value});
+$('#v-rul').addEventListener('click',e=>{const t=e.target;
+ if(t.dataset.sens){sens=t.dataset.sens;logc(`cambió la sensibilidad del modelo a ${SENS[sens].n.toLowerCase()}`);drawRules();toast('Sensibilidad actualizada.')}
+ if(t.id==='sugok'){RULES.push({id:nextId++,name:'Comercio y dispositivo nuevos con monto alto',conds:[{v:'merch_new',op:'es',x:'sí'},{v:'dev_new',op:'es',x:'sí'},{v:'amt_ratio',op:'>',x:1.4}],act:'V',st:'test'});sugDone=true;logc('creó en prueba la regla sugerida por el modelo');drawRules()}
+ if(!B)return;
+ if(t.id==='badd'){B.conds.push({v:'vel10',op:'>',x:3});drawBuilder()}
+ if(t.dataset.cdel!==undefined&&B.conds.length>1){B.conds.splice(+t.dataset.cdel,1);drawBuilder()}
+ if(t.id==='bcan'){B=null;drawBuilder()}});
+$('#v-rul').addEventListener('submit',e=>{e.preventDefault();const mode=e.submitter&&e.submitter.dataset.mode||'test';B.name=$('#bn').value.trim()||'Regla sin nombre';
+ RULES.unshift({id:nextId++,name:B.name,conds:B.conds.map(c=>({...c,x:VARS[c.v].t==='n'?+c.x:c.x})),act:B.act,st:mode});logc(`creó «${B.name}» (${STL[mode].toLowerCase()})`);B=null;drawBuilder();drawRules();toast(mode==='on'?'Regla activa. La siguiente transacción ya se evalúa con ella.':'Regla guardada en prueba: registra coincidencias sin afectar a clientes.')});
+
+/* modules screen */
+function planName(){const on=Object.keys(MODS).filter(k=>MODS[k]).sort().join();for(const[n,l]of Object.values(PRESETS))if([...l].sort().join()===on)return n;return'Personalizado'}
+function drawMods(){
+ $('#presets').innerHTML=Object.entries(PRESETS).map(([k,[n]])=>`<button data-pre="${k}" aria-pressed="${planName()===n}">${n}</button>`).join('');
+ $('#mods').innerHTML=MODDEF.map(([k,n,d,c])=>`<div class="mc ${MODS[k]?'on':''}"><label for="md-${k}">${n}<input type="checkbox" id="md-${k}" data-mod="${k}" ${MODS[k]?'checked':''} ${k==='base'?'disabled':''}></label><p>${d}</p><span class="chg">${c}</span></div>`).join('');
+ $('#plan').textContent='Plan: '+planName()}
+function applyMods(){STATS=policyStats();drawMods();refresh();showAlert()}
+$('#v-mod').addEventListener('change',e=>{const k=e.target.dataset.mod;if(k){MODS[k]=e.target.checked;applyMods();toast('Módulo '+(MODS[k]?'encendido':'apagado')+'.')}});
+$('#v-mod').addEventListener('click',e=>{const p=e.target.dataset.pre;if(p){Object.keys(MODS).forEach(k=>MODS[k]=PRESETS[p][1].includes(k));applyMods();toast('Plan '+PRESETS[p][0]+' aplicado.')}});
+
+/* tabs */
+$$('[role=tab]').forEach(b=>b.onclick=()=>{$$('[role=tab]').forEach(x=>x.setAttribute('aria-selected',x===b));$$('.view').forEach(v=>v.hidden=v.id!=='v-'+b.dataset.v);
+ const v=b.dataset.v;if(v==='mon')refresh();if(v==='cas')drawCases();if(v==='rul'){drawRules();drawBuilder()}if(v==='mod')drawMods()});
+
+/* stream */
+function push(arr,gap){arr.forEach((t,i)=>setTimeout(()=>{add(t);refresh(true)},i*gap))}
+setInterval(()=>{if(paused)return;add(normal(Math.random));
+ if($('#auto').checked&&++sinceFraud>=nextAuto){sinceFraud=0;nextAuto=25+Math.floor(Math.random()*20);push(scen(pick(Math.random,['amount','hotel','travel','test','mule']),Math.random),700)}
+ refresh(true)},1500);
+$$('[data-s]').forEach(b=>b.onclick=()=>push(scen(b.dataset.s,Math.random),700));
+$('#pause').onclick=e=>{paused=!paused;e.target.textContent=paused?'Reanudar':'Pausar'};
+const ro=new ResizeObserver(()=>{drawCh1();drawCh2()});ro.observe($('#ch1'));ro.observe($('#ch2'));
+
+/* AWS services */
+const SVC=[
+ ['Monitoreo y bloqueo con reglas · base, siempre incluido'],
+ ['Amazon API Gateway y AWS WAF','API privada que el procesador o la billetera consulta antes de autorizar, con mTLS y protección contra abuso.','Camino síncrono'],
+ ['AWS Lambda','Motor de decisión: calcula variables, aplica reglas y el score, y responde en milisegundos.','Concurrencia aprovisionada para latencia estable'],
+ ['Amazon DynamoDB','Perfil del cliente y del comercio, y contadores en tiempo real: tarjetas por comercio, transacciones en 10 min, último lugar y dispositivo.','Lecturas de un solo dígito de ms'],
+ ['AWS AppConfig','Publica las reglas y la sensibilidad que cambia Riesgo, versionadas y con reversión, sin desplegar código.','Lo que mueve la pantalla «Reglas»'],
+ ['Amazon EventBridge','Publica cada decisión para los procesos que corren después.',''],
+ ['AWS Amplify Hosting y Amazon Cognito','La consola web y sus usuarios: analista, administrador de reglas, auditor.','Se puede federar con el directorio de Quantia'],
+ ['Amazon Data Firehose y Amazon S3','Bitácora de cada decisión con su versión de reglas y de modelo.','S3 Object Lock para que sea inmutable'],
+ ['Score de ML'],
+ ['Amazon SageMaker AI','Entrenamiento, Pipelines de reentrenamiento con las decisiones del analista y Model Registry con aprobación antes de producción.','Anomalías al inicio, supervisado con etiquetas'],
+ ['SageMaker Model Monitor','Detecta deriva en los datos y caída de calidad del modelo.',''],
+ ['AWS Glue','Prepara el histórico transaccional y las variables de entrenamiento.','Data lake con SDLF'],
+ ['Explicación con IA'],
+ ['Amazon Bedrock','Redacta el reporte de cada caso solo a partir de los datos de la transacción, el modelo y las reglas, con guardrails.','Fuera del camino síncrono'],
+ ['Gestión de casos'],
+ ['AWS Step Functions','Flujo del caso: abrir, generar el reporte, notificar, cerrar y guardar la decisión del analista.',''],
+ ['Amazon SNS','Alerta al analista y dispara la confirmación del cliente en la billetera.',''],
+ ['Reportes regulatorios'],
+ ['SageMaker Clarify y Model Cards','Importancia de variables, análisis de sesgo y ficha del modelo para el comité de riesgo y el regulador.',''],
+ ['Amazon Athena','Consultas y reportes de debida diligencia sobre la bitácora.',''],
+ ['Indicadores de negocio'],
+ ['Amazon QuickSight','% de fraude interceptado, USD evitado y clientes afectados, para Riesgo y la junta.',''],
+ ['Amazon CloudWatch y AWS X-Ray','Latencia por transacción, errores y alarmas.','Operación'],
+ ['Seguridad y operación · siempre'],
+ ['AWS KMS y Secrets Manager','Cifrado de datos y llaves de la API.','PCI DSS desde el diseño'],
+ ['Amazon VPC y AWS PrivateLink','Tráfico privado entre servicios, sin salir a internet.',''],
+ ['AWS CloudTrail, Security Hub y GuardDuty','Trazabilidad de cada acción y postura de seguridad.',''],
+ ['AWS Control Tower y AWS CDK','Cuentas separadas por ambiente e infraestructura como código, desplegada en la cuenta de Quantia.','Datos y modelos no salen de su cuenta'],
+ ['Solo para la demo'],
+ ['Simulador de transacciones','Genera clientes y transacciones sintéticas e inyecta patrones de fraude a pedido.','No va a producción']
+];
+$('#svcb').innerHTML=SVC.map(r=>r.length===1?`<tr class="g"><td colspan="3">${r[0]}</td></tr>`:`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+
+/* open mid-use: the last ~12 minutes of traffic, one blocked case waiting */
+STATS=policyStats();
+const rp=rng(5),seed=[];for(let i=0;i<34;i++)seed.push(normal(rp));seed.splice(9,0,...scen('mule',rp));seed.splice(28,0,...scen('amount',rp));
+seed.forEach((t,i)=>add(t,new Date(Date.now()-(seed.length-i)*21000)));
+alertQ=live.filter(e=>e.r.dec==='R');
+refresh();showAlert();drawMods();
+}
+</script>
+</body>
+</html>
