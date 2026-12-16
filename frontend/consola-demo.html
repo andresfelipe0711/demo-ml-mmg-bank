@@ -6,10 +6,10 @@
 <title>Quantia Riesgo · MMG Bank</title>
 <meta name="claude:search" content="Real-time fraud prevention console for Quantia, the digital wallet of MMG Bank, in Spanish, for a live demo, in MMG Bank's brand. Live charts of transactions per hour and transaction amounts, a fraud alert, a transaction table, a per-transaction report with manual approval, a no-code rule builder, trusted merchants and a modules screen. Talks to the backend API when configured and falls back to an in-page simulator. Presenter controls open with the P key.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 32'%3E%3Cg fill='%232e4b34'%3E%3Cpath d='M1 31C3.5 19 9 8.5 17.5 1.5c1.8 9.5-2 20-10 29.5z'/%3E%3Cpath d='M13 31c2.5-12 8-22.5 16.5-29.5 1.8 9.5-2 20-10 29.5z'/%3E%3Cpath d='M25 31c2.5-12 8-22.5 16.5-29.5 1.8 9.5-2 20-10 29.5z'/%3E%3C/g%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Raleway:wght@400;500;600;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:'Marcellus';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/marcellus-latin.woff2) format('woff2')}
+@font-face{font-family:'Raleway';font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/raleway-latin.woff2) format('woff2')}
+@font-face{font-family:'Roboto';font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/roboto-latin.woff2) format('woff2')}
 :root{color-scheme:light;
  --g9:#14231a;--g8:#1f3524;--g7:#2e4b34;--g6:#237738;--g3:#b6cbb6;--g2:#d9e6d8;--g1:#edf3ec;
  --ground:#f2f4ef;--surface:#fff;--line:#dfe4dc;--line2:#c6cfc2;--thead:#f7f9f5;
@@ -174,7 +174,7 @@ tr.R.new{animation:flashr 1.6s ease-out}
 .dr{width:min(680px,100%);height:100%;overflow:auto;background:#fff;box-shadow:-30px 0 60px -20px rgb(20 35 26/.45);animation:slide .38s var(--ease)}
 @keyframes slide{from{transform:translateX(40px);opacity:.4}}
 .dhead{position:sticky;top:0;z-index:2;background:#fff;padding:18px 24px 16px;border-bottom:1px solid var(--line);display:flex;gap:16px;align-items:flex-start;justify-content:space-between}
-.dhead h3{margin:4px 0 10px;font:700 24px/1.2 var(--disp)}
+.dhead h3{margin:2px 0 10px;font:700 24px/1.2 var(--disp)}
 .dhead .row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
 .x{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#fff;display:grid;place-items:center;flex:none;color:var(--ink2)}
 .x:hover{background:var(--g1);border-color:var(--g3)}
@@ -208,17 +208,18 @@ tr.R.new{animation:flashr 1.6s ease-out}
 .cmp td{white-space:normal;padding:10px 12px 10px 0;vertical-align:top}
 .cmp td:first-child{color:var(--mu);width:34%;font-family:var(--disp);font-weight:600;font-size:13.5px}
 .cmp tr.hi td:nth-child(2) .v{color:var(--crit);font-weight:700}
-.xn{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:6px;white-space:nowrap;font-size:12.5px;color:var(--mu);font-variant-numeric:tabular-nums}
-.nb{position:relative;width:88px;height:8px;border-radius:4px;background:var(--line);flex:none}
+.xn{display:grid;gap:4px;margin-top:8px;white-space:nowrap;font-size:12.5px;color:var(--mu);font-variant-numeric:tabular-nums}
+.nb{position:relative;width:100%;max-width:220px;height:10px;border-radius:5px;background:var(--line);flex:none}
 .nb .nn{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--g3)}
 .nb i{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--g7);box-shadow:0 0 0 2px #fff}
 .nb i.hi{background:var(--crit)}
 .xn.hi b{color:var(--crit)}
-.cb{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 48px;gap:12px;align-items:center;font-size:13.5px;padding:5px 0}
+.cb{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px;align-items:center;font-size:13.5px;padding:5px 0}
 .cb .tr{height:10px;position:relative;background:linear-gradient(var(--line),var(--line)) 50% 0/1px 100% no-repeat}
 .cb .tr i{position:absolute;top:0;bottom:0;border-radius:3px}
 .cb .tr i.up{left:50%;background:var(--crit)}
-.cb .tr i.dn{right:50%;background:var(--teal)}
+.cb .tr i.dn{right:50%;background:var(--teal2);min-width:6px}
+.cb .tr i.up{min-width:6px}
 .cb em{font-style:normal;text-align:right;color:var(--mu);font-variant-numeric:tabular-nums;font-size:12.5px}
 ul.r{margin:0;padding:0;list-style:none;display:grid;gap:8px}
 ul.r li{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14.5px}
@@ -295,6 +296,7 @@ body.presenting .toast{bottom:148px}
 @media (max-width:1180px){.top{flex-wrap:wrap;padding:8px 20px 0}.tabs{order:3;width:100%;margin:0 -16px}.tabs button{min-height:52px}.meta{margin-left:auto}.rgrid{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:900px){.charts{grid-template-columns:minmax(0,1fr)}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.sum{grid-template-columns:minmax(0,1fr)}.sum .kpi{border-left:0;border-top:1px solid var(--line)}.sum .kpi:first-child{border-top:0}.syn{display:none}}
 @media (max-width:640px){main{padding:14px 12px 32px}.wm,.brand .sep{display:none}.crow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tabs{overflow-x:auto}.kpi b{font-size:28px}}
+@media (max-height:760px){.chart svg{height:150px}.kpi{padding:10px 20px 12px}.kpi b{font-size:28px}.ph{padding-top:12px}.view{gap:12px}main{padding-top:14px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script src="config.js"></script>
@@ -419,7 +421,7 @@ const hourPA=d=>new Date(d.getTime()-PA).getUTCHours();
 const hex6=()=>Math.floor(Math.random()*0xffffff).toString(16).padStart(6,'0');
 const slug=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
 const usd=(v,d)=>{if(d==null)d=Math.abs(v)<100?2:0;return'USD '+(+v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})};
-const fmtX=v=>v<10?String(Math.round(v*10)/10).replace('.',','):String(Math.round(v));
+const fmtX=v=>v<10?String(Math.round(v*10)/10):String(Math.round(v));
 
 /* merchants: [typical low, normal max (p95), distinct cards per 10 min that is normal] */
 const MER={'Supermercado Central':[10,140,3],'Farmacia La Salud':[5,60,2],'Apple':[1,15,12],'Amazon':[12,180,9],'Netflix':[8,16,10],'Uber':[4,25,8],'Gasolinera Vía España':[15,60,2],'Ferretería El Puente':[10,220,1],'Restaurante Bahía':[12,90,2],'Transferencia entre billeteras':[10,300,1],'Transferencia a otro banco':[30,800,1],
@@ -540,7 +542,7 @@ const SEED_RULES=()=>[
  {id:4,name:'Dispositivo nuevo y monto alto para el cliente',conditions:[{field:'dev_new',op:'=',value:true},{field:'amt_ratio',op:'>',value:2}],action:'REVIEW',state:'ACTIVE'},
  {id:5,name:'Transferencia alta a cuenta nueva',conditions:[{field:'channel',op:'=',value:'Transferencia'},{field:'amount_usd',op:'>',value:1000},{field:'dest_new',op:'=',value:true}],action:'BLOCK',state:'TEST'}
 ].map(r=>({...r,origin:'seed',updated_by:'Insbuilt y Riesgo',updated_at:'2026-12-02T10:00:00-05:00'}));
-const SUG={name:'Comercio y dispositivo nuevos con monto alto',conditions:[{field:'merch_new',op:'=',value:true},{field:'dev_new',op:'=',value:true},{field:'amt_ratio',op:'>',value:1.4}],action:'REVIEW',rationale:'El modelo encontró fraudes que hoy no cubre ninguna regla: comercio nuevo, dispositivo nuevo y monto mayor a 1,4 veces lo normal del cliente.'};
+const SUG={name:'Comercio y dispositivo nuevos con monto alto',conditions:[{field:'merch_new',op:'=',value:true},{field:'dev_new',op:'=',value:true},{field:'amt_ratio',op:'>',value:1.4}],action:'REVIEW',rationale:'El modelo encontró fraudes que hoy no cubre ninguna regla: comercio nuevo, dispositivo nuevo y monto mayor a 1.4 veces lo normal del cliente.'};
 const ckey=cs=>JSON.stringify((cs||[]).map(c=>[c.field,c.op,c.value]).sort());
 const STL={ACTIVE:'activa',TEST:'en prueba',OFF:'apagada'},ACTL={BLOCK:'bloquear',REVIEW:'enviar a revisión',ALERT:'solo alertar'};
 const SENSL={conservative:'conservadora',balanced:'balanceada',strict:'estricta'};
@@ -839,13 +841,13 @@ function rowHtml(it,fresh){const t=it.transaction,d=it.decision,R=d.decision==='
 function keepFocus(tb,fn){const a=document.activeElement,id=a&&tb.contains(a)&&a.dataset.id;fn();if(id){const el=tb.querySelector(`tr[data-id="${CSS.escape(id)}"]`);if(el)el.focus({preventScroll:true})}}
 function drawTable(){const tb=$('#rows');keepFocus(tb,()=>{tb.innerHTML=S.order.slice(0,60).map(id=>rowHtml(S.items.get(id),id===S.fresh)).join('')||'<tr class="empty"><td colspan="8">Sin transacciones todavía.</td></tr>'})}
 function drawKpis(){const k=S.k,el=$('#kp');if(!S.mods.kpis||!k){el.hidden=true;return}el.hidden=false;const bg=k.background||{};
- const v=[['Transacciones hoy',(k.transactions+(bg.transactions||0)).toLocaleString('en-US')],['Bloqueadas hoy',k.blocked+(bg.blocked||0),1],['Fraude evitado hoy',usd(Math.round(k.fraud_avoided_usd+(bg.fraud_avoided_usd||0))),1],['En revisión',k.in_review],['Fraude interceptado, 30 días',(S.k30?S.k30.intercepted_pct:k.intercepted_pct)+'%']];
+ const v=[['Transacciones hoy',(k.transactions+(bg.transactions||0)).toLocaleString('en-US')],['Bloqueadas hoy',k.blocked+(bg.blocked||0),1],['Fraude evitado hoy',usd(Math.round(k.fraud_avoided_usd+(bg.fraud_avoided_usd||0)))],['En revisión',k.in_review],['Fraude interceptado, 30 días',(S.k30?S.k30.intercepted_pct:k.intercepted_pct)+'%']];
  el.innerHTML=v.map(([l,x,h])=>`<div class="kpi ${h?'hot':''}"><b>${x}</b><small>${l}</small></div>`).join('')}
 function hourly(){const k=S.k,H=E.hourPA(new Date()),tx=Array(24).fill(null),bl=Array(24).fill(0);for(let h=0;h<=H;h++)tx[h]=0;
  if(k)for(const b of[...((k.background&&k.background.by_hour)||[]),...(k.by_hour||[])])if(b.hour<=H){tx[b.hour]+=b.transactions||0;bl[b.hour]+=b.blocked||0}
  return{tx,bl}}
 function ticks(mx){const st=Math.max(5,Math.ceil(mx/4/5)*5),a=[];for(let v=0;v<mx;v+=st)a.push(v);return a}
-function drawCh1(){const s=$('#ch1'),w=s.clientWidth||600,h=200,p={l:36,r:16,t:26,b:24},{tx,bl}=hourly();
+function drawCh1(){const s=$('#ch1'),w=s.clientWidth||600,h=s.clientHeight||200,p={l:36,r:16,t:26,b:24},{tx,bl}=hourly();
  const vals=tx.filter(v=>v!=null),mx=Math.max(10,...vals)*1.2,x=i=>p.l+i*(w-p.l-p.r)/23,y=v=>h-p.b-v/mx*(h-p.t-p.b);
  let g='';for(const v of ticks(mx))g+=`<line x1="${p.l}" x2="${w-p.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${p.l-8}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
  for(let i=0;i<24;i+=w<460?6:3)g+=`<text x="${x(i)}" y="${h-6}" text-anchor="middle">${String(i).padStart(2,'0')}:00</text>`;
@@ -857,7 +859,7 @@ function drawCh1(){const s=$('#ch1'),w=s.clientWidth||600,h=200,p={l:36,r:16,t:2
  g+=`<circle cx="${L[0]}" cy="${L[1]}" r="5" fill="var(--g7)" stroke="#fff" stroke-width="2"/><text x="${Math.min(L[0]+10,w-p.r)}" y="${Math.max(12,L[1]-(bl[pts.length-1]?24:12))}" text-anchor="${L[0]+90>w?'end':'start'}" style="fill:var(--g7);font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:4px">${tx[pts.length-1]} en curso</text>`;
  bl.forEach((f,i)=>{if(f&&tx[i]!=null)g+=`<circle cx="${x(i)}" cy="${y(tx[i])}" r="${8+Math.min(3,f)}" fill="var(--crit)" stroke="#fff" stroke-width="2"/><text x="${x(i)}" y="${y(tx[i])+4}" text-anchor="middle" style="fill:#fff;font-weight:700;font-size:11px">${f}</text>`});
  s.setAttribute('viewBox',`0 0 ${w} ${h}`);s.innerHTML=g}
-function drawCh2(){const s=$('#ch2'),w=s.clientWidth||600,h=200,p={l:64,r:16,t:14,b:12};
+function drawCh2(){const s=$('#ch2'),w=s.clientWidth||600,h=s.clientHeight||200,p={l:64,r:16,t:14,b:12};
  const ser=S.order.slice(0,80).map(id=>S.items.get(id)).reverse(),n=Math.max(ser.length,2);
  const lo=Math.log10(.5),hi=Math.log10(Math.max(1000,...ser.map(e=>e.transaction.amount_usd))*1.6);
  const x=i=>p.l+i*(w-p.l-p.r)/(n-1),y=v=>h-p.b-(Math.log10(Math.max(v,.5))-lo)/(hi-lo)*(h-p.t-p.b);
@@ -882,31 +884,32 @@ function renderLive(){const l=$('#livestate');l.classList.toggle('on',!!S.sim.ru
 
 /* ---------- cases ---------- */
 function drawCases(){const c=S.cases;if(!c)return;const sm=c.summary;
- $('#ck').innerHTML=[['Pendientes',sm.open,1],['Bloqueadas hoy',sm.blocked_today],['En revisión hoy',sm.in_review_today],['Decisiones que reentrenan el modelo',sm.labels_total]].map(([l,v,h])=>`<div class="kpi ${h?'hot':''}"><b>${v}</b><small>${l}</small></div>`).join('');
+ const bgb=(S.k&&S.k.background&&S.k.background.blocked)||0;
+ $('#ck').innerHTML=[['Pendientes',sm.open,1],['Bloqueadas hoy',sm.blocked_today+bgb],['En revisión hoy',sm.in_review_today],['Decisiones que reentrenan el modelo',sm.labels_total]].map(([l,v,h])=>`<div class="kpi ${h?'hot':''}"><b>${v}</b><small>${l}</small></div>`).join('');
  const tb=$('#crows');keepFocus(tb,()=>{tb.innerHTML=c.items.map(it=>rowHtml(S.items.get(it.transaction_id)||it,false)).join('')||'<tr class="empty"><td colspan="8">Sin casos todavía.</td></tr>'});
  $('#casnote').textContent=S.mods.cases?'Abra un caso para aprobarlo manualmente o confirmar el fraude.':'La gestión de casos no está en el plan actual: los bloqueos se ven aquí, pero se gestionan por fuera de la consola.'}
 
 /* ---------- report drawer ---------- */
 function findItem(id){return S.items.get(id)||(S.cases&&S.cases.items.find(x=>x.transaction_id===id))}
 function normBar(ratio,hi){const lg=v=>Math.log10(Math.max(.1,Math.min(100,v))),X=v=>((lg(v)+1)/3*100).toFixed(1);
- return`<div class="xn ${hi?'hi':''}"><span class="nb" aria-hidden="true"><span class="nn" style="width:${X(1)}%"></span><i class="${hi?'hi':''}" style="left:${X(ratio)}%"></i></span><span><b>${ratio<10?String(Math.round(ratio*10)/10).replace('.',','):Math.round(ratio)}×</b> lo normal</span></div>`}
+ return`<div class="xn ${hi?'hi':''}"><span class="nb" aria-hidden="true"><span class="nn" style="width:${X(1)}%"></span><i class="${hi?'hi':''}" style="left:${X(ratio)}%"></i></span><span><b>${ratio<10?Math.round(ratio*10)/10:Math.round(ratio)}×</b> lo normal</span></div>`}
 function openDet(id,keep){const it=findItem(id);if(!it)return;
  if(!keep){S.lastFocus=document.activeElement}
  S.openId=id;const t=it.transaction,d=it.decision,m=d.model,cs=it.case,th=d.thresholds||{block:.7,review:.45},f=it.features||{};
  const by={rule:'una regla de Riesgo',model:'el modelo',both:'el modelo y una regla'}[d.decided_by];
  const ref=it.transaction_id.split('_').pop().toUpperCase();
  const card=t.channel==='Transferencia'?`Transferencia${t.destination_account?` · a ${esc(t.destination_account)}`:''}`:`${esc(t.channel)} •••• ${esc(t.customer.card_last4)}`;
- let h=`<div class="dhead"><div><span class="sub">Transacción ${esc(ref)} · ${hm(it.timestamp)}</span><h3 id="dtitle">${esc(t.merchant.name)} · ${usd(t.amount_usd)}</h3><div class="row">${pill(it)}${by?`<span class="sub">Decidió ${by} en ${d.latency_ms} ms, antes de autorizar</span>`:''}</div></div><button class="x" id="dx" aria-label="Cerrar detalle">${I.x}</button></div><div class="dbody">
+ let h=`<div class="dhead"><div><h3 id="dtitle">${esc(t.merchant.name)} · ${usd(t.amount_usd)}</h3><div class="row">${pill(it)}<span class="sub">${by?`Decidió ${by} en ${d.latency_ms} ms, antes de autorizar · `:''}Transacción ${esc(ref)} · ${hm(it.timestamp)}</span></div></div><button class="x" id="dx" aria-label="Cerrar detalle">${I.x}</button></div><div class="dbody">
  <div class="facts"><div>Cliente<b>${esc(t.customer.name)}</b></div><div>Medio<b>${card}</b></div><div>Ubicación<b>${esc(t.city)}</b></div><div>Dispositivo<b>${f.dev_new?'Nuevo':esc(t.device_model||'—')}</b></div></div>`;
  h+=`<div class="sec"><h4 id="exh">Por qué</h4><div id="expl"></div></div>`;
+ const ratio={amt_merch:f.amt_merch,amt_ratio:f.amt_ratio,cards_ratio:f.cards_ratio};
+ h+=`<div class="sec"><h4>Esta transacción frente a lo normal</h4><table class="cmp"><thead><tr><th>Dato</th><th>Esta transacción</th><th>Lo normal</th></tr></thead><tbody>${(it.comparison||[]).map(r=>`<tr class="${r.high?'hi':''}"><td>${esc(r.label)}</td><td><span class="v">${esc(r.value)}</span>${ratio[r.feature]!=null&&(r.feature!=='cards_ratio'||r.high)?normBar(ratio[r.feature],r.high):''}</td><td>${esc(r.normal)}</td></tr>`).join('')}</tbody></table></div>`;
  if(S.mods.ml&&m){const p=m.fraud_probability,c=p>=th.block?'hi':p>=th.review?'md':'';const sn=(SENS[d.sensitivity]||SENS.balanced)[0].toLowerCase();
   h+=`<div class="sec"><h4>Lo que vio el modelo</h4><div class="prob"><span>Probabilidad de fraude</span><b class="${c}">${pct(p)}</b></div>
   <div class="gauge" role="img" aria-label="Probabilidad ${pct(p)}; revisión desde ${pct(th.review)}, bloqueo desde ${pct(th.block)}"><i class="${c}" style="width:${p*100}%"></i><s style="left:${th.review*100}%"></s><s style="left:${th.block*100}%"></s></div>
   <p class="sub" style="margin:0">Sensibilidad ${sn}: revisión desde ${pct(th.review)} y bloqueo desde ${pct(th.block)} (marcas oscuras).</p></div>`}
- const ratio={amt_merch:f.amt_merch,amt_ratio:f.amt_ratio,cards_ratio:f.cards_ratio};
- h+=`<div class="sec"><h4>Esta transacción frente a lo normal</h4><table class="cmp"><thead><tr><th>Dato</th><th>Esta transacción</th><th>Lo normal</th></tr></thead><tbody>${(it.comparison||[]).map(r=>`<tr class="${r.high?'hi':''}"><td>${esc(r.label)}</td><td><span class="v">${esc(r.value)}</span>${ratio[r.feature]!=null&&(r.feature!=='cards_ratio'||r.high)?normBar(ratio[r.feature],r.high):''}</td><td>${esc(r.normal)}</td></tr>`).join('')}</tbody></table></div>`;
  if(S.mods.ml&&m){const cs2=m.contributions.filter(c=>Math.abs(c.contribution)>=.01).sort((a,b)=>Math.abs(b.contribution)-Math.abs(a.contribution));const mx=Math.max(1.5,...cs2.map(c=>Math.abs(c.contribution)));
-  h+=`<div class="sec"><h4>Peso de cada dato en el riesgo</h4>${cs2.map(c=>`<div class="cb"><span>${esc(c.label)}</span><span class="tr" aria-hidden="true"><i class="${c.contribution>0?'up':'dn'}" style="width:${(Math.abs(c.contribution)/mx*50).toFixed(1)}%"></i></span><em>${c.contribution>0?'+':'−'}${Math.abs(c.contribution).toFixed(2).replace('.',',')}</em></div>`).join('')}<p class="sub" style="margin:8px 0 0">Rojo sube el riesgo, celeste lo baja. Es el aporte de cada dato a la probabilidad de esta transacción.</p></div>`}
+  h+=`<div class="sec"><h4>Peso de cada dato en el riesgo</h4>${cs2.map(c=>`<div class="cb"><span>${esc(c.label)}</span><span class="tr" aria-hidden="true"><i class="${c.contribution>0?'up':'dn'}" style="width:${(Math.abs(c.contribution)/mx*50).toFixed(1)}%"></i></span></div>`).join('')}<p class="sub" style="margin:8px 0 0">Rojo sube el riesgo, verde azulado lo baja. Es el aporte de cada dato a la probabilidad de esta transacción.</p></div>`}
  h+=`<div class="sec"><h4>Reglas</h4><ul class="r">${d.rules_hit.map(x=>`<li><span class="pill ${x.applied?DEC_C[x.action]||'pA':'pOff'}">${ACT_L[x.action]}</span>${esc(x.name)}${x.state==='TEST'?' <span class="sub">(en prueba: solo se registró)</span>':x.action==='ALERT'?' <span class="sub">(solo alerta)</span>':''}</li>`).join('')||'<li class="sub">Ninguna regla coincidió.</li>'}</ul></div>`;
  h+=`<div class="sec"><h4>Decisión del analista</h4>`;
  if(!S.mods.cases)h+=`<div class="muted">Aprobar o confirmar desde aquí es parte del módulo «Gestión de casos».</div>`;
@@ -958,10 +961,10 @@ let tt;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;t.st
 
 /* ---------- rules ---------- */
 function condText(c){const F=FIELDS[c.field];if(!F)return c.field;const b=F[0].replace(/ \(.*\)/,''),l=b[0].toLowerCase()+b.slice(1);
- return F[1]==='n'?`${l} ${OPL[c.op]} ${String(c.value).replace('.',',')}`:F[1]==='b'?(c.value?l:'no es '+l):`${l}: ${c.value}`}
+ return F[1]==='n'?`${l} ${OPL[c.op]} ${c.value}`:F[1]==='b'?(c.value?l:'no es '+l):`${l}: ${c.value}`}
 function drawRules(){
  const k=S.k30;
- $('#rsum').innerHTML=k?`<div class="kpi hot"><b>${k.intercepted_pct}%</b><small>Fraude interceptado en los últimos 30 días (${k.intercepted} de ${k.fraud_total})</small></div><div class="kpi"><b>${usd(Math.round(k.fraud_avoided_usd))}</b><small>Fraude evitado en esos 30 días</small></div><div class="kpi"><b>${k.legit_affected}</b><small>Clientes legítimos bloqueados o en revisión (de ${k.legit_total.toLocaleString('en-US')})</small></div>`:'';
+ $('#rsum').innerHTML=k?`<div class="kpi"><b>${k.intercepted_pct}%</b><small>Fraude interceptado en los últimos 30 días (${k.intercepted} de ${k.fraud_total})</small></div><div class="kpi"><b>${usd(Math.round(k.fraud_avoided_usd))}</b><small>Fraude evitado en esos 30 días</small></div><div class="kpi"><b>${k.legit_affected}</b><small>Clientes legítimos bloqueados o en revisión (de ${k.legit_total.toLocaleString('en-US')})</small></div>`:'';
  $('#sensbox').hidden=!S.mods.ml;
  const sv=S.policy.sensitivity||'balanced';
  $('#sens').innerHTML=Object.entries(SENS).map(([key,[n]])=>`<button data-sens="${key}" aria-pressed="${key===sv}">${n}</button>`).join('');
@@ -991,7 +994,7 @@ function drawBuilder(){const B=S.B;if(!B){$('#bld').innerHTML='';return}
   <label for="bact">Entonces</label><select class="field" id="bact" name="bact">${Object.entries(ACT_L).map(([key,v])=>`<option value="${key}"${B.action===key?' selected':''}>${v}</option>`).join('')}</select>
   <div class="test" aria-live="polite">${T==null?'Probando con los últimos 30 días…':T.error?esc(T.error):`Probada con los últimos 30 días: habría marcado <b>${T.matched}</b> transacciones, <b>${T.fraud}</b> fraudes confirmados y <b>${T.legit}</b> legítimas.`}</div>
   <div class="actions"><button class="btn" type="submit" data-mode="TEST">Guardar en prueba</button><button class="btn pri" type="submit" data-mode="ACTIVE">Guardar y activar</button><button class="btn" type="button" id="bcan">Cancelar</button></div></form>`}
-function normConds(cs){return cs.map(c=>{const t=FIELDS[c.field][1];return{field:c.field,op:c.op,value:t==='n'?(String(c.value).trim()===''?NaN:+String(c.value).replace(',','.')):t==='b'?c.value===true||c.value==='true':c.value}})}
+function normConds(cs){return cs.map(c=>{const t=FIELDS[c.field][1];return{field:c.field,op:c.op,value:t==='n'?(String(c.value).trim()===''?NaN:+String(c.value)):t==='b'?c.value===true||c.value==='true':c.value}})}
 const runTest=debounce(async()=>{if(!S.B)return;const tok=++S.testTok,cs=normConds(S.B.conditions);
  if(cs.some(c=>typeof c.value==='number'&&!isFinite(c.value))){S.test={error:'Escriba un número válido en cada condición.'};drawTestOnly();return}
  try{const r=await ds.testRule({conditions:cs});if(tok===S.testTok){S.test=r;drawTestOnly()}}catch(e){if(tok===S.testTok){S.test={error:e.message||'No se pudo probar la regla.'};drawTestOnly()}}},250);
