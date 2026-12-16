@@ -291,6 +291,7 @@ ul.r li{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14.5px}
 
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--g8);color:#fff;padding:12px 18px;border-radius:10px;z-index:50;box-shadow:0 14px 34px -10px rgb(0 0 0/.5);max-width:calc(100% - 32px);font-size:15px;animation:up .35s var(--ease)}
 body.presenting .toast{bottom:148px}
+body.presenting .dbody{padding-bottom:calc(var(--presh,150px) + 32px)}
 @keyframes up{from{transform:translate(-50%,10px);opacity:0}}
 
 @media (max-width:1180px){.top{flex-wrap:wrap;padding:8px 20px 0}.tabs{order:3;width:100%;margin:0 -16px}.tabs button{min-height:52px}.meta{margin-left:auto}.rgrid{grid-template-columns:minmax(0,1fr)}}
@@ -1051,6 +1052,8 @@ $$('[role=tab]').forEach(b=>{b.onclick=()=>showView(b.dataset.v);b.onkeydown=e=>
 /* ---------- presenter bar: P toggles it, or open the page with #presentador ---------- */
 const pb=$('#presbar');
 function setPres(on){pb.hidden=!on;document.body.classList.toggle('presenting',on)}
+/* the bar wraps on narrow screens: keep the drawer's last buttons scrollable above it */
+new ResizeObserver(()=>{if(!pb.hidden)document.body.style.setProperty('--presh',pb.offsetHeight+16+'px')}).observe(pb);
 if(location.hash==='#presentador')setPres(true);
 document.addEventListener('keydown',e=>{if((e.key==='p'||e.key==='P')&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))setPres(pb.hidden)});
 $('#inj').insertAdjacentHTML('beforeend',PATS.map(([k,l])=>`<button class="pb" data-pat="${k}">${l}</button>`).join(''));
