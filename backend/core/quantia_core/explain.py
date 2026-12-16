@@ -108,6 +108,11 @@ SYSTEM = (
 )
 
 
+def _shown_ratio(v: float) -> float:
+    """The ratio as the report's bar prints it: one decimal below 10, whole numbers above."""
+    return round(v, 1) if v < 10 else round(v)
+
+
 def _references(item) -> dict:
     """Reference values the report also shows (amounts, ratio bars, counts). Distance and the previous city are
     shown only when the location is out of the ordinary, so they are only sent then; minutes are never shown."""
@@ -115,11 +120,12 @@ def _references(item) -> dict:
     far = f["dist_km"] > 300
     refs = {
         "pago_maximo_normal_en_este_comercio_para_cualquier_cliente_usd": p["merchant_normal_max_usd"],
-        "veces_el_normal_del_comercio": f["amt_merch"],
+        "veces_el_normal_del_comercio": _shown_ratio(f["amt_merch"]),
         "gasto_maximo_normal_de_este_cliente_por_transaccion_usd": p["customer_normal_max_usd"],
-        "veces_el_normal_del_cliente": f["amt_ratio"],
+        "veces_el_normal_del_cliente": _shown_ratio(f["amt_ratio"]),
         "tarjetas_distintas_en_este_comercio_ultimos_10_min": f["cards10"],
-        "tarjetas_distintas_normales_en_este_comercio_10_min": p["merchant_normal_cards_10m"],
+        "tarjetas_distintas_normales_en_este_comercio_10_min": ("menos de 1" if p["merchant_normal_cards_10m"] < 1
+                                                                 else p["merchant_normal_cards_10m"]),
         "transacciones_del_cliente_ultimos_10_min": f["vel10"],
         "cobros_menores_a_usd_2_ultimos_10_min": f["small10"],
         "comercio_nuevo_para_el_cliente": f["merch_new"],
@@ -208,7 +214,9 @@ def numbers_supported(text: str, item) -> bool:
             return False
         if n <= 10 and n == int(n):
             continue
-        # Tight: a rounding of a shown value passes, a nearby unrelated figure (297 km vs USD 290) does not.
-        if not any(abs(n - a) <= max(0.5, 0.005 * abs(a)) for a in allowed):
+        # Tolerance follows the precision quoted: whole numbers may round a shown value (USD 4,807 for 4,806.65),
+        # decimals must match to their last digit; a nearby unrelated figure (297 km vs USD 290) never passes.
+        dec = len(raw.split(".")[1]) if "." in raw else 0
+        if not any(abs(n - a) <= (max(0.5, 0.005 * abs(a)) if dec == 0 else 0.5 * 10 ** -dec + 1e-9) for a in allowed):
             return False
     return True

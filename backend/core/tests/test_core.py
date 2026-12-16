@@ -254,6 +254,8 @@ def test_item_shape_and_explanation_template(world):
     assert ex["next_step"] and explain.numbers_supported(ex["text"], it)
     assert not explain.numbers_supported("Fue por USD 9,999 en 3 cuotas.", it)
     assert "Farmacia La Salud" in explain.prompt(it)
+    shown = explain.payload(it)["referencias"]["veces_el_normal_del_comercio"]
+    assert shown == round(it["features"]["amt_merch"])
 
 
 def test_approved_item_is_ready_and_has_no_case(world):
@@ -287,6 +289,7 @@ def test_model_sees_only_numbers_the_report_shows(world):
         refs = explain.payload(it)["referencias"]
         assert "km_desde_la_transaccion_anterior" not in refs and "minutos_desde_la_transaccion_anterior" not in refs
         assert not explain.numbers_supported("La anterior fue a unos 297 km.", it)
+        assert not explain.numbers_supported("Lo normal es un promedio de 0.4 tarjetas.", it)
         assert all("aporte" not in d for d in explain.payload(it)["datos_que_mas_pesaron"])
     far = next(i for i in run_pattern(world, "viaje_imposible") if i["features"]["dist_km"] > 300)
     km = round(far["features"]["dist_km"])
