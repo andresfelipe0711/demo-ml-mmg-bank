@@ -85,6 +85,10 @@ def template(item) -> dict:
     if d["decision"] == "APPROVE" and not ph:
         p1 = ("Esta transacción se aprobó: el monto, el comercio, el dispositivo y la ubicación coinciden con el "
               "comportamiento habitual del cliente.")
+    elif d["decision"] == "APPROVE":
+        why = "el riesgo total quedó bajo y ninguna regla activa la detuvo" if d.get("model") else "ninguna regla activa la detuvo"
+        p1 = (f"Esta transacción se aprobó porque {why}. Lo {'único ' if len(ph) == 1 else ''}distinto a lo habitual "
+              f"es que {', y '.join(ph[:2])}.")
     else:
         p1 = f"Esta transacción {VERB[d['decision']]} porque {ph[0] if ph else 'cumplió una regla configurada por Riesgo'}."
         if len(ph) > 1:
@@ -104,24 +108,32 @@ SYSTEM = (
 )
 
 
+def _shown_ratio(v: float) -> float:
+    """The ratio as the report's bar prints it: one decimal below 10, whole numbers above."""
+    return round(v, 1) if v < 10 else round(v)
+
+
 def _references(item) -> dict:
+    """Reference values the report also shows (amounts, ratio bars, counts). Distance and the previous city are
+    shown only when the location is out of the ordinary, so they are only sent then; minutes are never shown."""
     p, f = item["profile"], item["features"]
+    far = f["dist_km"] > 300
     refs = {
         "pago_maximo_normal_en_este_comercio_para_cualquier_cliente_usd": p["merchant_normal_max_usd"],
-        "veces_el_normal_del_comercio": f["amt_merch"],
+        "veces_el_normal_del_comercio": _shown_ratio(f["amt_merch"]),
         "gasto_maximo_normal_de_este_cliente_por_transaccion_usd": p["customer_normal_max_usd"],
-        "veces_el_normal_del_cliente": f["amt_ratio"],
+        "veces_el_normal_del_cliente": _shown_ratio(f["amt_ratio"]),
         "tarjetas_distintas_en_este_comercio_ultimos_10_min": f["cards10"],
-        "tarjetas_distintas_normales_en_este_comercio_10_min": p["merchant_normal_cards_10m"],
+        "tarjetas_distintas_normales_en_este_comercio_10_min": ("menos de 1" if p["merchant_normal_cards_10m"] < 1
+                                                                 else p["merchant_normal_cards_10m"]),
         "transacciones_del_cliente_ultimos_10_min": f["vel10"],
         "cobros_menores_a_usd_2_ultimos_10_min": f["small10"],
         "comercio_nuevo_para_el_cliente": f["merch_new"],
         "dispositivo_nuevo": f["dev_new"],
         "dispositivo_habitual_del_cliente": p.get("customer_usual_device"),
         "cuenta_destino_nueva": f["dest_new"],
-        "ciudad_de_la_transaccion_anterior": p.get("previous_city"),
-        "minutos_desde_la_transaccion_anterior": p.get("previous_minutes_ago"),
-        "km_desde_la_transaccion_anterior": f["dist_km"],
+        "ciudad_de_la_transaccion_anterior": p.get("previous_city") if far else None,
+        "km_desde_la_transaccion_anterior": round(f["dist_km"]) if far else None,
         "comercio_de_confianza": f["trusted_merchant"],
     }
     return {k: v for k, v in refs.items() if v is not None}
@@ -143,9 +155,11 @@ def payload(item) -> dict:
             for r in item["comparison"]
         ],
         "referencias": _references(item),
-        "aporte_al_riesgo": ([{"dato": c["label"], "aporte": c["contribution"]} for c in d["model"]["contributions"]]
-                             if d.get("model") else None),
-        "probabilidad_de_fraude": d["model"]["fraud_probability"] if d.get("model") else None,
+        # The report draws contributions as bars without numbers: send the order and direction only.
+        "datos_que_mas_pesaron": ([{"dato": c["label"], "efecto": "sube el riesgo" if c["contribution"] > 0 else "baja el riesgo"}
+                                   for c in sorted(d["model"]["contributions"], key=lambda c: -abs(c["contribution"]))
+                                   if abs(c["contribution"]) >= 0.01] if d.get("model") else None),
+        "probabilidad_de_fraude_porcentaje": round(d["model"]["fraud_probability"] * 100) if d.get("model") else None,
         "reglas_que_coincidieron": [
             {"nombre": r["name"], "accion": r["action"], "estado": r["state"], "aplicada": r["applied"]}
             for r in d["rules_hit"]
@@ -159,7 +173,9 @@ def prompt(item) -> str:
         + json.dumps(payload(item), ensure_ascii=False, indent=1)
         + "\n\nEscribe la explicación del caso para el analista. Responde SOLO con un objeto JSON con dos claves:\n"
         '- "texto": uno o dos párrafos (separados por una línea en blanco) que digan por qué la transacción fue '
-        "aprobada, enviada a revisión o bloqueada, comparando cada dato con lo normal. Máximo 80 palabras. Menciona primero lo que se salió de lo normal.\n"
+        "aprobada, enviada a revisión o bloqueada, comparando cada dato con lo normal. Máximo 80 palabras. Menciona primero lo que se salió de lo normal. "
+        "Expresa cada comparación como «N veces más que lo normal», nunca como «veces menos». "
+        "No digas que un dato está dentro de lo normal si su fuera_de_lo_normal es true.\n"
         '- "siguiente_paso": una frase con la acción recomendada al analista.'
     )
 
@@ -198,6 +214,9 @@ def numbers_supported(text: str, item) -> bool:
             return False
         if n <= 10 and n == int(n):
             continue
-        if not any(abs(n - a) <= max(1.0, 0.02 * abs(a)) for a in allowed):
+        # Tolerance follows the precision quoted: whole numbers may round a shown value (USD 4,807 for 4,806.65),
+        # decimals must match to their last digit; a nearby unrelated figure (297 km vs USD 290) never passes.
+        dec = len(raw.split(".")[1]) if "." in raw else 0
+        if not any(abs(n - a) <= (max(0.5, 0.005 * abs(a)) if dec == 0 else 0.5 * 10 ** -dec + 1e-9) for a in allowed):
             return False
     return True

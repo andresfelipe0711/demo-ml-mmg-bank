@@ -20,7 +20,7 @@ ACTION_ES = {"BLOCK": "bloquear", "REVIEW": "enviar a revisión", "ALERT": "solo
 STATE_ES = {"ACTIVE": "activa", "TEST": "en prueba", "OFF": "apagada"}
 MODULES = ("ml", "ai_explanation", "cases", "regulatory_reports", "kpis")
 MODULE_ES = {
-    "ml": "Score de ML",
+    "ml": "Modelo de riesgo",
     "ai_explanation": "Explicación con IA",
     "cases": "Gestión de casos",
     "regulatory_reports": "Reportes regulatorios",

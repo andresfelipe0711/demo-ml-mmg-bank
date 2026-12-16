@@ -24,7 +24,7 @@
 html,body{margin:0}
 html{scrollbar-color:var(--line2) transparent}
 body{background:var(--ground);color:var(--ink);font:15px/1.5 var(--ui);font-variant-numeric:lining-nums;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
-body.presenting{padding-bottom:150px}
+body.presenting{padding-bottom:calc(var(--presh,150px) + 8px)}
 ::selection{background:var(--g2);color:var(--g9)}
 :focus-visible{outline:3px solid var(--teal2);outline-offset:2px}
 button,select,input{font:inherit;color:inherit}
@@ -288,15 +288,19 @@ ul.r li{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14.5px}
 .pres .srcl{margin-left:auto;display:inline-flex;align-items:center;gap:8px;font:500 12.5px var(--disp);color:rgb(255 255 255/.7)}
 .pres kbd{font:600 12px var(--ui);border:1px solid rgb(255 255 255/.3);border-radius:4px;padding:1px 6px}
 .pres :focus-visible{outline-color:var(--gold)}
+.pres .sh{display:none}
+/* laptops (1181-2099 px): one row, short labels, so the bar hides less of the table */
+@media (min-width:1181px) and (max-width:2099px){.pres{flex-wrap:nowrap;gap:8px 16px}.pres .grp{width:auto;flex-wrap:nowrap}.pres .lg,.pres .left,.pres .srcl{display:none}.pres .sh{display:inline}}
 
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--g8);color:#fff;padding:12px 18px;border-radius:10px;z-index:50;box-shadow:0 14px 34px -10px rgb(0 0 0/.5);max-width:calc(100% - 32px);font-size:15px;animation:up .35s var(--ease)}
 body.presenting .toast{bottom:148px}
+body.presenting .dbody{padding-bottom:calc(var(--presh,150px) + 32px)}
 @keyframes up{from{transform:translate(-50%,10px);opacity:0}}
 
 @media (max-width:1180px){.top{flex-wrap:wrap;padding:8px 20px 0}.tabs{order:3;width:100%;margin:0 -16px}.tabs button{min-height:52px}.meta{margin-left:auto}.rgrid{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:900px){.charts{grid-template-columns:minmax(0,1fr)}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.sum{grid-template-columns:minmax(0,1fr)}.sum .kpi{border-left:0;border-top:1px solid var(--line)}.sum .kpi:first-child{border-top:0}.syn{display:none}}
 @media (max-width:640px){main{padding:14px 12px 32px}.wm,.brand .sep{display:none}.crow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tabs{overflow-x:auto}.kpi b{font-size:28px}}
-@media (max-height:760px){.chart svg{height:150px}.kpi{padding:10px 20px 12px}.kpi b{font-size:28px}.ph{padding-top:12px}.view{gap:12px}main{padding-top:14px}}
+@media (max-height:800px){.chart svg{height:150px}.kpi{padding:10px 20px 12px}.kpi b{font-size:28px}.ph{padding-top:12px}.view{gap:12px}main{padding-top:14px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script src="config.js"></script>
@@ -515,8 +519,10 @@ function explain(item){
  const ph=keys.map(k=>P[k]());
  const verb=d.decision==='BLOCK'?'se bloqueó como posible fraude':d.decision==='REVIEW'?'se envió a revisión':'se aprobó';
  const applied=d.rules_hit.filter(r=>r.applied);
- let p1=d.decision==='APPROVE'&&!ph.length?'Esta transacción se aprobó: el monto, el comercio, el dispositivo y la ubicación coinciden con el comportamiento habitual del cliente.':`Esta transacción ${verb} porque ${ph[0]||'cumplió una regla configurada por Riesgo'}.`;
- if(ph.length>1)p1+=` Además, ${ph.slice(1,3).join(', y ')}.`;
+ let p1;
+ if(d.decision==='APPROVE'&&!ph.length)p1='Esta transacción se aprobó: el monto, el comercio, el dispositivo y la ubicación coinciden con el comportamiento habitual del cliente.';
+ else if(d.decision==='APPROVE')p1=`Esta transacción se aprobó porque ${d.model?'el riesgo total quedó bajo y ninguna regla activa la detuvo':'ninguna regla activa la detuvo'}. Lo ${ph.length===1?'único ':''}distinto a lo habitual es que ${ph.slice(0,2).join(', y ')}.`;
+ else{p1=`Esta transacción ${verb} porque ${ph[0]||'cumplió una regla configurada por Riesgo'}.`;if(ph.length>1)p1+=` Además, ${ph.slice(1,3).join(', y ')}.`}
  const paras=[p1];
  if(applied.length)paras.push(`También coincide con ${applied.length>1?'las reglas':'la regla'} ${applied.map(r=>'«'+r.name+'»').join(' y ')}.`);
  let step=null;
@@ -536,7 +542,7 @@ function stats30(cfg){let fraud=0,inter=0,av=0,legit=0,aff=0;for(const raw of hi
  return{window:'30d',transactions:fraud+legit,fraud_total:fraud,intercepted:inter,intercepted_pct:Math.round(inter/fraud*100),fraud_avoided_usd:r2(av),legit_affected:aff,legit_total:legit}}
 
 const SEED_RULES=()=>[
- {id:1,name:'Comercio desconocido cobra a varias tarjetas',conditions:[{field:'merch_new',op:'=',value:true},{field:'cards10',op:'>=',value:3},{field:'trusted_merchant',op:'=',value:false}],action:'BLOCK',state:'ACTIVE'},
+ {id:1,name:'Comercio desconocido cobra a varias tarjetas',conditions:[{field:'merch_new',op:'=',value:true},{field:'cards10',op:'>=',value:3},{field:'cards_ratio',op:'>',value:2},{field:'trusted_merchant',op:'=',value:false}],action:'BLOCK',state:'ACTIVE'},
  {id:2,name:'Viaje imposible',conditions:[{field:'dist_km',op:'>',value:500}],action:'BLOCK',state:'ACTIVE'},
  {id:3,name:'Prueba de tarjeta',conditions:[{field:'small10',op:'>=',value:4}],action:'BLOCK',state:'ACTIVE'},
  {id:4,name:'Dispositivo nuevo y monto alto para el cliente',conditions:[{field:'dev_new',op:'=',value:true},{field:'amt_ratio',op:'>',value:2}],action:'REVIEW',state:'ACTIVE'},
@@ -548,7 +554,7 @@ const STL={ACTIVE:'activa',TEST:'en prueba',OFF:'apagada'},ACTL={BLOCK:'bloquear
 const SENSL={conservative:'conservadora',balanced:'balanceada',strict:'estricta'};
 const MODN={ml:'Modelo de riesgo',ai_explanation:'Explicación con IA',cases:'Gestión de casos',regulatory_reports:'Reportes regulatorios',kpis:'Indicadores de negocio'};
 const CURVE=[12,8,5,4,4,9,22,44,70,86,94,110,128,116,96,88,92,104,120,112,88,62,40,22];
-const FIELD_OK={amount_usd:'n',amt_merch:'n',amt_ratio:'n',cards10:'n',vel10:'n',small10:'n',dist_km:'n',merch_new:'b',dev_new:'b',dest_new:'b',trusted_merchant:'b',channel:'c'};
+const FIELD_OK={amount_usd:'n',amt_merch:'n',amt_ratio:'n',cards10:'n',cards_ratio:'n',vel10:'n',small10:'n',dist_km:'n',merch_new:'b',dev_new:'b',dest_new:'b',trusted_merchant:'b',channel:'c'};
 
 function createLocalBackend(opt){
  opt=opt||{};
@@ -713,7 +719,7 @@ const ST_L={ACTIVE:'Activa',TEST:'En prueba',OFF:'Apagada'};
 const ST_C={ACTIVE:'pAct',TEST:'pV',OFF:'pOff'};
 const ACT_L={BLOCK:'Bloquear',REVIEW:'Enviar a revisión',ALERT:'Solo alertar'};
 const SENS={conservative:['Conservadora','Bloquea solo cuando el modelo está muy seguro. Menos clientes afectados, más fraude pasa a revisión.'],balanced:['Balanceada','Punto de partida recomendado.'],strict:['Estricta','Bloquea antes. Atrapa más fraude, pero afecta a más clientes legítimos.']};
-const FIELDS={amount_usd:['Monto (USD)','n'],amt_merch:['Monto frente a lo normal del comercio (veces)','n'],amt_ratio:['Monto frente a lo normal del cliente (veces)','n'],cards10:['Tarjetas distintas en el comercio en 10 min','n'],vel10:['Transacciones del cliente en 10 min','n'],small10:['Cobros menores a USD 2 en 10 min','n'],dist_km:['Distancia desde la transacción anterior (km)','n'],merch_new:['Comercio nuevo para el cliente','b'],dev_new:['Dispositivo nuevo','b'],dest_new:['Cuenta destino nueva','b'],trusted_merchant:['Comercio de confianza','b'],channel:['Canal','c',['Visa','Mastercard','Transferencia']]};
+const FIELDS={amount_usd:['Monto (USD)','n'],amt_merch:['Monto frente a lo normal del comercio (veces)','n'],amt_ratio:['Monto frente a lo normal del cliente (veces)','n'],cards10:['Tarjetas distintas en el comercio en 10 min','n'],cards_ratio:['Tarjetas distintas en el comercio frente a lo normal (veces)','n'],vel10:['Transacciones del cliente en 10 min','n'],small10:['Cobros menores a USD 2 en 10 min','n'],dist_km:['Distancia desde la transacción anterior (km)','n'],merch_new:['Comercio nuevo para el cliente','b'],dev_new:['Dispositivo nuevo','b'],dest_new:['Cuenta destino nueva','b'],trusted_merchant:['Comercio de confianza','b'],channel:['Canal','c',['Visa','Mastercard','Transferencia']]};
 const OPL={'>':'>','>=':'≥','<':'<','=':'es'};
 const MODDEF=[
  ['base','Monitoreo y bloqueo con reglas','La base. Decide cada transacción en tiempo real con las reglas que administra Riesgo, y muestra el monitoreo en vivo.','Siempre incluido.'],
@@ -723,7 +729,7 @@ const MODDEF=[
  ['regulatory_reports','Reportes regulatorios','Reporte por transacción para auditoría y reporte mensual de debida diligencia.','Agrega «Copiar reporte para auditoría» en cada caso.'],
  ['kpis','Indicadores de negocio','% de fraude interceptado, USD evitados y clientes afectados, para Riesgo y la junta.','Sin él, se oculta la fila de indicadores.']];
 const PRESETS={arr:['Arranque',['base','cases']],rec:['Recomendado',['base','ml','ai_explanation','cases','kpis']],com:['Completo',['base','ml','ai_explanation','cases','regulatory_reports','kpis']]};
-const PATS=[['monto_fuera_de_rango','Monto fuera de lo normal'],['hotel_varias_tarjetas','Hotel · varias tarjetas'],['apple_varias_tarjetas','Apple · varias tarjetas (legítimo)'],['prueba_de_tarjeta','Prueba de tarjeta'],['viaje_imposible','Viaje imposible'],['transferencia_cuenta_nueva','Transferencia a cuenta nueva']];
+const PATS=[['monto_fuera_de_rango','Monto fuera de lo normal','Monto alto'],['hotel_varias_tarjetas','Hotel · varias tarjetas','Hotel'],['apple_varias_tarjetas','Apple · varias tarjetas (legítimo)','Apple (legítimo)'],['prueba_de_tarjeta','Prueba de tarjeta','Prueba de tarjeta'],['viaje_imposible','Viaje imposible','Viaje imposible'],['transferencia_cuenta_nueva','Transferencia a cuenta nueva','Transferencia']];
 const REASONS=['El cliente confirmó la compra','Comercio verificado','Falsa alarma del modelo o de la regla','Otro'];
 
 const S={items:new Map(),order:[],lastTs:'',rules:[],changelog:[],policy:{sensitivity:'balanced',trusted_merchants:[]},mods:{base:true},k:null,k30:null,
@@ -799,7 +805,19 @@ function failover(e){
   use(local,'local');
   await loadAll(local);
   if(was){const left=Math.max(1,Math.ceil((Date.parse(was.stops_at)-Date.now())/60000));S.sim=await local.simStart({minutes:left,auto_fraud:was.auto_fraud,rate_per_min:was.rate_per_min});renderSim()}
-  DS.failing=null})()}
+  DS.failing=null;watchLive()})()}
+/* while on the local simulator, check the service every 10 s and go back to it as soon as it answers */
+let healT=null,healing=false;
+function watchLive(){const cfg=window.QUANTIA_CONFIG||{};if(!cfg.apiBase||healT)return;
+ healT=setInterval(async()=>{if(DS.mode==='live'){clearInterval(healT);healT=null;return}if(healing||DS.failing)return;healing=true;
+  const live=createLiveBackend(cfg),local=DS.impl,was=S.sim.running?{...S.sim}:null;
+  try{await live.health();await loadAll(live)}catch(_){try{live.close()}catch(e){}healing=false;return}
+  clearInterval(healT);healT=null;
+  console.info('[Quantia] El servicio responde de nuevo; la consola vuelve a usarlo.');
+  try{local.close()}catch(_){}
+  use(live,'live');live.start(e=>failover(e));
+  if(was&&!S.sim.running){const left=Math.max(1,Math.ceil((Date.parse(was.stops_at)-Date.now())/60000));try{S.sim=await live.simStart({minutes:left,auto_fraud:was.auto_fraud,rate_per_min:was.rate_per_min});renderSim()}catch(_){}}
+  healing=false},10000)}
 
 /* ---------- state updates ---------- */
 function addItem(it,fresh){
@@ -1051,13 +1069,15 @@ $$('[role=tab]').forEach(b=>{b.onclick=()=>showView(b.dataset.v);b.onkeydown=e=>
 /* ---------- presenter bar: P toggles it, or open the page with #presentador ---------- */
 const pb=$('#presbar');
 function setPres(on){pb.hidden=!on;document.body.classList.toggle('presenting',on)}
+/* the bar wraps on narrow screens: keep the drawer's last buttons scrollable above it */
+new ResizeObserver(()=>{if(!pb.hidden)document.body.style.setProperty('--presh',pb.offsetHeight+16+'px')}).observe(pb);
 if(location.hash==='#presentador')setPres(true);
 document.addEventListener('keydown',e=>{if((e.key==='p'||e.key==='P')&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))setPres(pb.hidden)});
-$('#inj').insertAdjacentHTML('beforeend',PATS.map(([k,l])=>`<button class="pb" data-pat="${k}">${l}</button>`).join(''));
+$('#inj').insertAdjacentHTML('beforeend',PATS.map(([k,l,sh])=>`<button class="pb" data-pat="${k}" aria-label="${l}" title="${l}"><span class="lg">${l}</span><span class="sh" aria-hidden="true">${sh}</span></button>`).join(''));
 $('#inj').addEventListener('click',async e=>{const b=e.target.closest('[data-pat]');if(!b)return;b.disabled=true;b.setAttribute('aria-busy','true');
  try{const r=await ds.inject({pattern:b.dataset.pat});(r.items||[]).forEach(it=>addItem(it,!S.items.has(it.transaction_id)));scheduleRefresh()}catch(er){toast(er.message||'No se pudo inyectar el patrón.')}finally{b.disabled=false;b.removeAttribute('aria-busy')}});
 const minsLeft=()=>S.sim.stops_at?Math.max(0,Math.ceil((Date.parse(S.sim.stops_at)-Date.now())/60000)):0;
-function renderSim(){const b=$('#simbtn'),on=!!S.sim.running;b.classList.toggle('stop',on);b.innerHTML=on?`${I.stop}<span>Detener simulación</span>`:`${I.play}<span>Iniciar simulación</span>`;
+function renderSim(){const b=$('#simbtn'),on=!!S.sim.running;b.classList.toggle('stop',on);b.innerHTML=on?`${I.stop}<span>Detener<span class="lg"> simulación</span></span>`:`${I.play}<span>Iniciar<span class="lg"> simulación</span></span>`;b.setAttribute('aria-label',on?'Detener simulación':'Iniciar simulación');
  $('#simleft').textContent=on?`En vivo · ${S.sim.rate_per_min} por minuto · termina en ${minsLeft()} min`:'Detenida: se ve solo el historial reciente';
  if(on)$('#auto').checked=!!S.sim.auto_fraud;renderLive()}
 setInterval(()=>{if(S.sim.running){if(S.sim.stops_at&&Date.now()>Date.parse(S.sim.stops_at)+5000&&DS.mode==='live')ds.simStatus().then(s=>{S.sim=s;renderSim()},()=>{});renderSim()}},10000);
@@ -1082,7 +1102,7 @@ async function boot(){
  if(cfg.apiBase){const live=createLiveBackend(cfg);
   try{await live.health();use(live,'live');await loadAll(live);live.start(e=>failover(e));return}
   catch(e){console.info('[Quantia] Servicio no disponible; la consola usa el simulador local.',e&&e.message);try{live.close()}catch(_){}}}
- await bootLocal()}
+ await bootLocal();watchLive()}
 new ResizeObserver(()=>{if(S.view==='mon'){drawCh1();drawCh2()}}).observe($('#ch1'));
 boot();
 })();

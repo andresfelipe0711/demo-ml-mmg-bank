@@ -85,7 +85,10 @@ def main() -> None:
     customers = []
     seen = set()
     while len(customers) < 600:
-        name = f"{fake.first_name()} {fake.last_name()}"
+        first = fake.first_name()
+        if first == "Jos":  # Faker es_MX quirk: a truncated "José"
+            continue
+        name = f"{first} {fake.last_name()}"
         if name in seen:
             continue
         seen.add(name)
