@@ -35,7 +35,7 @@ CloudFront (OAC) ─▶ private S3 bucket with frontend/ + a deploy-time config.
 
 Notes on behaviour:
 - **No ML model in this phase.** `model` comes from a fixed, transparent heuristic with per-feature contributions. `ml` off ⇒ `model: null` and only rules decide.
-- **Explanations** use only the decision payload. The model text is rejected if it quotes a number that is not in the payload; then (or if Bedrock fails) the case flow stores a Spanish template and a `status_line` saying so.
+- **Explanations** use only the decision payload, limited to what the report shows (no distance unless the location is flagged, no minutes, contributions as order and direction only). The model text is rejected if it quotes a number that is not in that payload; then (or if Bedrock fails) the case flow stores a Spanish template and a `status_line` saying so.
 - **Rule changes** apply to the next decision: the admin Lambda waits for the AppConfig deployment and writes a version pointer the decision Lambda checks on every call.
 - Patterns avoid customers used by the last 40 injections, and the hotel rotates between three unknown hotels, so repeated injections behave the same way.
 

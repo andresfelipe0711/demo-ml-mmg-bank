@@ -266,6 +266,34 @@ def test_approved_item_is_ready_and_has_no_case(world):
         assert explain.template(it)["next_step"] is None
 
 
+def test_approval_with_an_unusual_signal_is_not_its_reason(world):
+    """Apple charges are approved; a signal like a new merchant must not read as the reason for approving."""
+    items = run_pattern(world, "apple_varias_tarjetas")
+    for it in items:
+        assert it["decision"]["decision"] == "APPROVE"
+        it["features"]["merch_new"] = True
+        for c in it["decision"]["model"]["contributions"]:
+            if c["feature"] == "merch_new":
+                c["contribution"] = 0.8
+        text = explain.template(it)["text"]
+        assert text.startswith("Esta transacción se aprobó porque el riesgo total quedó bajo")
+        assert "Lo único distinto a lo habitual es que el cliente nunca había comprado" in text
+
+
+def test_model_sees_only_numbers_the_report_shows(world):
+    for it in run_pattern(world, "hotel_varias_tarjetas"):
+        it["features"]["dist_km"] = 296.6
+        it["profile"]["previous_minutes_ago"] = 25
+        refs = explain.payload(it)["referencias"]
+        assert "km_desde_la_transaccion_anterior" not in refs and "minutos_desde_la_transaccion_anterior" not in refs
+        assert not explain.numbers_supported("La anterior fue a unos 297 km.", it)
+        assert all("aporte" not in d for d in explain.payload(it)["datos_que_mas_pesaron"])
+    far = next(i for i in run_pattern(world, "viaje_imposible") if i["features"]["dist_km"] > 300)
+    km = round(far["features"]["dist_km"])
+    assert explain.payload(far)["referencias"]["km_desde_la_transaccion_anterior"] == km
+    assert explain.numbers_supported(f"La tarjeta se usó a {km} km.", far)
+
+
 def test_ai_explanation_off_marks_disabled(world):
     doc, *_ = world
     d2 = config.update_modules(doc, {"ai_explanation": False})

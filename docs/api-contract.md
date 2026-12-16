@@ -5,7 +5,7 @@ This is the contract between `frontend/consola-demo.html` and the backend in `ba
 v1 is the demo phase: there is no trained ML model. The `model` block keeps its shape, but its numbers come from a fixed, transparent heuristic score (`version: "heuristica-v0"`). All data is synthetic.
 
 ## Conventions
-- **Runtime config.** The console reads an optional `frontend/config.js` that sets `window.QUANTIA_CONFIG = { apiBase: "https://…/", wsUrl: "wss://…" }`. The hosting stack generates it at deploy time; it is not committed. If it is missing, empty or the backend is unreachable, the console runs on its in-page simulator.
+- **Runtime config.** The console reads an optional `frontend/config.js` that sets `window.QUANTIA_CONFIG = { apiBase: "https://…/", wsUrl: "wss://…" }`. The hosting stack generates it at deploy time; it is not committed. If it is missing, empty or the backend is unreachable, the console runs on its in-page simulator. While on the simulator with an `apiBase` set, it calls `GET /v1/health` every 10 s and returns to the backend as soon as it answers.
 - **Base URL.** Every path below is relative to `apiBase` (for example `apiBase + "v1/transactions"`). `apiBase` always ends with `/`.
 - **Auth.** None in the demo (public API with stage throttling). CORS allows any origin, including `file://` (`Origin: null`); no credentials.
 - **JSON.** Request and response bodies are JSON (`Content-Type: application/json`). Numbers are numbers, booleans are booleans.
@@ -45,7 +45,7 @@ The console prototype uses short internal names. The contract uses these names i
 ```json
 { "ok": true, "version": "v1-demo", "time": "2026-12-16T09:12:44-05:00" }
 ```
-The console can call this once at startup to decide between backend and in-page simulator.
+The console calls this at startup to decide between backend and in-page simulator, and every 10 s while on the simulator to return to the backend.
 
 ## Decision (synchronous)
 `POST /v1/decisions` — called **before** authorization. The caller sends only the raw transaction; the engine derives the features from its profiles and 10-minute counters.
