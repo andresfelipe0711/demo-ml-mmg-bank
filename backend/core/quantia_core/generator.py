@@ -62,8 +62,9 @@ class Generator:
                 return c
 
     # ---------- normal traffic ----------
-    def normal(self) -> dict:
-        c = self._customer()
+    def normal(self, avoid=()) -> dict:
+        """One ordinary transaction. `avoid`: customers in a recent injected pattern (their history is hot)."""
+        c = self._customer(set(avoid))
         m = self.r.choices(self.frequent, self.weights)[0]
         amount = m["low_usd"] + self.r.random() * (m["normal_max_usd"] - m["low_usd"]) * 0.8
         city = c["home_city"] if self.r.random() < 0.95 else self.r.choice(PANAMA_CITIES)

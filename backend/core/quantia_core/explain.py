@@ -104,6 +104,29 @@ SYSTEM = (
 )
 
 
+def _references(item) -> dict:
+    p, f = item["profile"], item["features"]
+    refs = {
+        "pago_maximo_normal_en_este_comercio_para_cualquier_cliente_usd": p["merchant_normal_max_usd"],
+        "veces_el_normal_del_comercio": f["amt_merch"],
+        "gasto_maximo_normal_de_este_cliente_por_transaccion_usd": p["customer_normal_max_usd"],
+        "veces_el_normal_del_cliente": f["amt_ratio"],
+        "tarjetas_distintas_en_este_comercio_ultimos_10_min": f["cards10"],
+        "tarjetas_distintas_normales_en_este_comercio_10_min": p["merchant_normal_cards_10m"],
+        "transacciones_del_cliente_ultimos_10_min": f["vel10"],
+        "cobros_menores_a_usd_2_ultimos_10_min": f["small10"],
+        "comercio_nuevo_para_el_cliente": f["merch_new"],
+        "dispositivo_nuevo": f["dev_new"],
+        "dispositivo_habitual_del_cliente": p.get("customer_usual_device"),
+        "cuenta_destino_nueva": f["dest_new"],
+        "ciudad_de_la_transaccion_anterior": p.get("previous_city"),
+        "minutos_desde_la_transaccion_anterior": p.get("previous_minutes_ago"),
+        "km_desde_la_transaccion_anterior": f["dist_km"],
+        "comercio_de_confianza": f["trusted_merchant"],
+    }
+    return {k: v for k, v in refs.items() if v is not None}
+
+
 def payload(item) -> dict:
     """The only data the language model sees."""
     d = item["decision"]
@@ -119,8 +142,7 @@ def payload(item) -> dict:
             {"dato": r["label"], "esta_transaccion": r["value"], "lo_normal": r["normal"], "fuera_de_lo_normal": r["high"]}
             for r in item["comparison"]
         ],
-        "valores": {k: v for k, v in item["features"].items() if k != "channel"},
-        "referencias": {k: v for k, v in item["profile"].items() if v is not None},
+        "referencias": _references(item),
         "aporte_al_riesgo": ([{"dato": c["label"], "aporte": c["contribution"]} for c in d["model"]["contributions"]]
                              if d.get("model") else None),
         "probabilidad_de_fraude": d["model"]["fraud_probability"] if d.get("model") else None,
@@ -137,7 +159,7 @@ def prompt(item) -> str:
         + json.dumps(payload(item), ensure_ascii=False, indent=1)
         + "\n\nEscribe la explicación del caso para el analista. Responde SOLO con un objeto JSON con dos claves:\n"
         '- "texto": uno o dos párrafos (separados por una línea en blanco) que digan por qué la transacción fue '
-        "aprobada, enviada a revisión o bloqueada, comparando cada dato con lo normal. Máximo 90 palabras.\n"
+        "aprobada, enviada a revisión o bloqueada, comparando cada dato con lo normal. Máximo 80 palabras. Menciona primero lo que se salió de lo normal.\n"
         '- "siguiente_paso": una frase con la acción recomendada al analista.'
     )
 
