@@ -11,7 +11,7 @@ Insbuilt is preparing a demo for Quantia, the digital wallet of MMG Bank (lead p
 ## Layout
 - `frontend/consola-demo.html` is **what is shown in the demo**: an admin console only, in Spanish, self-contained, with an in-page simulator. Press P (or open `#presentador`) for the presenter bar that injects fraud.
 - `frontend/concepto-con-arquitectura.html` is the same console plus the AWS architecture and services. **Internal only; never show it in the demo.** A private claude.ai artifact exists for it: https://claude.ai/artifact/CcBsUv1AcCSKtv35Tj1o9X
-- `backend/` is empty; the backend is built here.
+- `backend/` is the AWS backend (see `backend/README.md`).
 
 ## Rules for working here
 - **Audience:** the client sees a business admin console. No AWS service names, no "score", "SHAP" or "Lambda" wording in the main UI; plain Spanish (risk %, "lo normal", "Bloqueada · fraude").
