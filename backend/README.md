@@ -63,7 +63,7 @@ Verify and reset:
 ```bash
 cd backend
 uv run python scripts/verify_live.py https://zjlr21qt95.execute-api.us-east-1.amazonaws.com/ wss://j535ao8pe3.execute-api.us-east-1.amazonaws.com/demo
-uv run python scripts/reset_demo.py --profile insbuilt-dev     # wipes synthetic transactions/cases, restores seed config
+uv run python scripts/reset_demo.py --profile insbuilt-dev     # wipes synthetic transactions/cases, restores seed config and change log
 ```
 
 Useful calls during the demo (the console's presenter bar does the same):

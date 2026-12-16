@@ -536,7 +536,7 @@ function stats30(cfg){let fraud=0,inter=0,av=0,legit=0,aff=0;for(const raw of hi
  return{window:'30d',transactions:fraud+legit,fraud_total:fraud,intercepted:inter,intercepted_pct:Math.round(inter/fraud*100),fraud_avoided_usd:r2(av),legit_affected:aff,legit_total:legit}}
 
 const SEED_RULES=()=>[
- {id:1,name:'Comercio desconocido cobra a varias tarjetas',conditions:[{field:'merch_new',op:'=',value:true},{field:'cards10',op:'>=',value:3},{field:'trusted_merchant',op:'=',value:false}],action:'BLOCK',state:'ACTIVE'},
+ {id:1,name:'Comercio desconocido cobra a varias tarjetas',conditions:[{field:'merch_new',op:'=',value:true},{field:'cards10',op:'>=',value:3},{field:'cards_ratio',op:'>',value:2},{field:'trusted_merchant',op:'=',value:false}],action:'BLOCK',state:'ACTIVE'},
  {id:2,name:'Viaje imposible',conditions:[{field:'dist_km',op:'>',value:500}],action:'BLOCK',state:'ACTIVE'},
  {id:3,name:'Prueba de tarjeta',conditions:[{field:'small10',op:'>=',value:4}],action:'BLOCK',state:'ACTIVE'},
  {id:4,name:'Dispositivo nuevo y monto alto para el cliente',conditions:[{field:'dev_new',op:'=',value:true},{field:'amt_ratio',op:'>',value:2}],action:'REVIEW',state:'ACTIVE'},
@@ -548,7 +548,7 @@ const STL={ACTIVE:'activa',TEST:'en prueba',OFF:'apagada'},ACTL={BLOCK:'bloquear
 const SENSL={conservative:'conservadora',balanced:'balanceada',strict:'estricta'};
 const MODN={ml:'Modelo de riesgo',ai_explanation:'Explicación con IA',cases:'Gestión de casos',regulatory_reports:'Reportes regulatorios',kpis:'Indicadores de negocio'};
 const CURVE=[12,8,5,4,4,9,22,44,70,86,94,110,128,116,96,88,92,104,120,112,88,62,40,22];
-const FIELD_OK={amount_usd:'n',amt_merch:'n',amt_ratio:'n',cards10:'n',vel10:'n',small10:'n',dist_km:'n',merch_new:'b',dev_new:'b',dest_new:'b',trusted_merchant:'b',channel:'c'};
+const FIELD_OK={amount_usd:'n',amt_merch:'n',amt_ratio:'n',cards10:'n',cards_ratio:'n',vel10:'n',small10:'n',dist_km:'n',merch_new:'b',dev_new:'b',dest_new:'b',trusted_merchant:'b',channel:'c'};
 
 function createLocalBackend(opt){
  opt=opt||{};
@@ -713,7 +713,7 @@ const ST_L={ACTIVE:'Activa',TEST:'En prueba',OFF:'Apagada'};
 const ST_C={ACTIVE:'pAct',TEST:'pV',OFF:'pOff'};
 const ACT_L={BLOCK:'Bloquear',REVIEW:'Enviar a revisión',ALERT:'Solo alertar'};
 const SENS={conservative:['Conservadora','Bloquea solo cuando el modelo está muy seguro. Menos clientes afectados, más fraude pasa a revisión.'],balanced:['Balanceada','Punto de partida recomendado.'],strict:['Estricta','Bloquea antes. Atrapa más fraude, pero afecta a más clientes legítimos.']};
-const FIELDS={amount_usd:['Monto (USD)','n'],amt_merch:['Monto frente a lo normal del comercio (veces)','n'],amt_ratio:['Monto frente a lo normal del cliente (veces)','n'],cards10:['Tarjetas distintas en el comercio en 10 min','n'],vel10:['Transacciones del cliente en 10 min','n'],small10:['Cobros menores a USD 2 en 10 min','n'],dist_km:['Distancia desde la transacción anterior (km)','n'],merch_new:['Comercio nuevo para el cliente','b'],dev_new:['Dispositivo nuevo','b'],dest_new:['Cuenta destino nueva','b'],trusted_merchant:['Comercio de confianza','b'],channel:['Canal','c',['Visa','Mastercard','Transferencia']]};
+const FIELDS={amount_usd:['Monto (USD)','n'],amt_merch:['Monto frente a lo normal del comercio (veces)','n'],amt_ratio:['Monto frente a lo normal del cliente (veces)','n'],cards10:['Tarjetas distintas en el comercio en 10 min','n'],cards_ratio:['Tarjetas distintas en el comercio frente a lo normal (veces)','n'],vel10:['Transacciones del cliente en 10 min','n'],small10:['Cobros menores a USD 2 en 10 min','n'],dist_km:['Distancia desde la transacción anterior (km)','n'],merch_new:['Comercio nuevo para el cliente','b'],dev_new:['Dispositivo nuevo','b'],dest_new:['Cuenta destino nueva','b'],trusted_merchant:['Comercio de confianza','b'],channel:['Canal','c',['Visa','Mastercard','Transferencia']]};
 const OPL={'>':'>','>=':'≥','<':'<','=':'es'};
 const MODDEF=[
  ['base','Monitoreo y bloqueo con reglas','La base. Decide cada transacción en tiempo real con las reglas que administra Riesgo, y muestra el monitoreo en vivo.','Siempre incluido.'],

@@ -5,7 +5,8 @@
 - Stops the simulator.
 - Deletes synthetic transactions, cases, labels, day counters, learned profiles and 10-minute counters.
 - Unless --keep-config: restores the seed rules, balanced sensitivity, default trusted merchants and
-  modules (through the public API, so each change is versioned and logged like an admin change).
+  modules (through the public API, so each change is versioned and published like an admin change),
+  then trims the change log the Reglas tab shows back to its seed line, so rehearsal edits are gone.
 Open WebSocket connections are kept.
 """
 
@@ -79,7 +80,16 @@ def main():
         mods = call(api, "GET", "/v1/modules")
         if any(mods[k] != v for k, v in default["modules"].items()):
             call(api, "PUT", "/v1/modules", {**default["modules"], "updated_by": "Reinicio de la demo"})
-        print("configuration restored to the seed rules, balanced sensitivity and default modules")
+        # The admin API reads the change log from the DynamoDB mirror; decisions never use it.
+        cur = table.get_item(Key={"pk": "CONFIG", "sk": "CURRENT"}).get("Item")
+        if cur:
+            doc = json.loads(cur["doc"])
+            doc["changelog"] = default["changelog"]
+            table.update_item(Key={"pk": "CONFIG", "sk": "CURRENT"}, UpdateExpression="SET #d = :d",
+                              ConditionExpression="version = :v", ExpressionAttributeNames={"#d": "doc"},
+                              ExpressionAttributeValues={":d": json.dumps(doc, ensure_ascii=False, separators=(",", ":")),
+                                                         ":v": cur["version"]})
+        print("configuration restored to the seed rules, balanced sensitivity and default modules; change log trimmed")
 
 
 if __name__ == "__main__":
