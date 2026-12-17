@@ -53,6 +53,7 @@ const routes = [
   ['GET', /^\/v1\/transactions$/, (q) => be.listTransactions({ limit: +q.get('limit') || 100 })],
   ['GET', /^\/v1\/transactions\/([^/]+)\/explanation$/, (q, b, id) => be.explanation(id)],
   ['GET', /^\/v1\/transactions\/([^/]+)$/, (q, b, id) => be.getTransaction(id)],
+  ['POST', /^\/v1\/decisions$/, (q, b) => be.decide(b)],
   ['GET', /^\/v1\/cases$/, (q) => be.cases({ status: q.get('status') || 'open', limit: +q.get('limit') || 100 })],
   ['POST', /^\/v1\/cases\/([^/]+)\/resolution$/, (q, b, id) => be.resolveCase(id, b)],
   ['GET', /^\/v1\/rules$/, () => be.rules()],

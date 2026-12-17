@@ -217,6 +217,24 @@
    "kind": "card"
   }
  ],
+ "cardholder": {
+  "id": "c_0601",
+  "name": "Andrés Cruz",
+  "card_last4": "4821",
+  "home_city": "Ciudad de Panamá",
+  "normal_max_usd": 200.0,
+  "usual_device": "iPhone 15",
+  "device_id": "dev_a0601c",
+  "known_merchants": [
+   "m_apple",
+   "m_farmacia_la_salud",
+   "m_netflix",
+   "m_restaurante_bahia",
+   "m_supermercado_central",
+   "m_uber"
+  ],
+  "known_accounts": []
+ },
  "customers": [
   {
    "id": "c_0001",

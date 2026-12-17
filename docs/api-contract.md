@@ -12,7 +12,7 @@ v1 is the demo phase: there is no trained ML model. The `model` block keeps its 
 - **Times.** ISO-8601 with the Panama offset, for example `2026-12-16T09:12:44-05:00`. "Today" means the calendar day in America/Panama (UTC−5, no DST).
 - **Money.** USD as a number with up to 2 decimals (`amount_usd`).
 - **Errors.** Non-2xx responses carry `{ "error": { "code": "not_found", "message": "Transacción no encontrada" } }`. Codes: `bad_request` (400), `not_found` (404), `conflict` (409), `throttled` (429), `internal` (500). Messages are in Spanish and safe to show.
-- **IDs.** Transactions: `tx_<yyyymmdd>_<6 hex>`. Rules: integers. Customers `c_####` (600 synthetic customers), merchants `m_<slug>`.
+- **IDs.** Transactions: `tx_<yyyymmdd>_<6 hex>`. Rules: integers. Customers `c_####` (600 synthetic customers, plus `c_0601`, the fixed cardholder of the console's card payments, which the simulator never uses), merchants `m_<slug>`.
 
 ### Console → contract names
 The console prototype uses short internal names. The contract uses these names instead:
@@ -169,7 +169,7 @@ Response `200`: the **decision object**.
   "explanation_status": "pending"
 }
 ```
-- `source`: `stream` (simulator stream), `inject` (presenter injection) or `api` (direct `POST /v1/decisions`).
+- `source`: `stream` (simulator stream), `inject` (presenter injection) or `api` (direct `POST /v1/decisions`, which the console's card payment uses).
 - `injected_pattern`: the pattern id for injected transactions (including the legitimate Apple pattern), otherwise `null`. It is the hidden ground truth for the demo; **do not show it in the UI**.
 - `features`: the values rules are evaluated on (all rule fields, see Rules). Always present, even with `ml` off. `cards10` counts distinct cards at the merchant in the last 10 minutes including this one; for transfers it counts distinct cards sending to the same destination account. `cards_ratio` is `cards10` divided by the merchant's normal level (`profile.merchant_normal_cards_10m`).
 - `comparison`: rows ready to render in "Esta transacción frente a lo normal", in this order. `high: true` marks a value outside the normal range (pink in the console). The `small10` and `dest_new` rows are added only when they are non-zero/true.

@@ -11,7 +11,7 @@ _PATH = Path(__file__).parent / "data" / "catalog.json"
 @lru_cache(maxsize=1)
 def load() -> dict:
     data = json.loads(_PATH.read_text())
-    data["customer_by_id"] = {c["id"]: c for c in data["customers"]}
+    data["customer_by_id"] = {c["id"]: c for c in [*data["customers"], data["cardholder"]]}
     data["merchant_by_id"] = {m["id"]: m for m in data["merchants"]}
     data["merchant_by_name"] = {m["name"]: m for m in data["merchants"]}
     return data

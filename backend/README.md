@@ -27,7 +27,7 @@ CloudFront (OAC) ─▶ private S3 bucket with frontend/ + a deploy-time config.
 
 | Folder | Content |
 |---|---|
-| `core/quantia_core/` | Pure Python, no AWS imports: synthetic catalog (Faker, 600 customers), generator and the six patterns, feature derivation, heuristic score `heuristica-v0`, rule engine and strictest-wins policy, 30-day synthetic sample, template explanations, LLM prompt and number guardrail. |
+| `core/quantia_core/` | Pure Python, no AWS imports: synthetic catalog (Faker, 600 customers, plus the fixed cardholder of the console's card payments), generator and the six patterns, feature derivation, heuristic score `heuristica-v0`, rule engine and strictest-wins policy, 30-day synthetic sample, template explanations, LLM prompt and number guardrail. |
 | `core/tests/` | Tests proving each pattern gets its intended decision, plus policy, rules, config, KPIs and explanations. |
 | `lambdas/` | Handlers: `decision_handler`, `admin_handler` (all other HTTP routes), `sim_handler`, `ws_handler` (connections + broadcaster), `case_handler` (Bedrock + template fallback), `common` (DynamoDB, AppConfig, events). |
 | `infra/` | CDK app: `QuantiaDemoBackend` and `QuantiaDemoConsole`. Every resource is tagged `Project=quantia-demo`. |
