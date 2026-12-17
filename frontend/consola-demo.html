@@ -24,7 +24,8 @@
 html,body{margin:0}
 html{scrollbar-color:var(--line2) transparent}
 body{background:var(--ground);color:var(--ink);font:15px/1.5 var(--ui);font-variant-numeric:lining-nums;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
-body.presenting{padding-bottom:calc(var(--presh,150px) + 8px)}
+body{padding-bottom:64px}
+body.presenting{padding-bottom:calc(var(--presh,150px) + 72px)}
 ::selection{background:var(--g2);color:var(--g9)}
 :focus-visible{outline:3px solid var(--teal2);outline-offset:2px}
 button,select,input{font:inherit;color:inherit}
@@ -292,14 +293,76 @@ ul.r li{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14.5px}
 /* laptops (1181-2099 px): one row, short labels, so the bar hides less of the table */
 @media (min-width:1181px) and (max-width:2099px){.pres{flex-wrap:nowrap;gap:8px 16px}.pres .grp{width:auto;flex-wrap:nowrap}.pres .lg,.pres .left,.pres .srcl{display:none}.pres .sh{display:inline}}
 
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--g8);color:#fff;padding:12px 18px;border-radius:10px;z-index:50;box-shadow:0 14px 34px -10px rgb(0 0 0/.5);max-width:calc(100% - 32px);font-size:15px;animation:up .35s var(--ease)}
-body.presenting .toast{bottom:148px}
+.toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);background:var(--g8);color:#fff;padding:12px 18px;border-radius:10px;z-index:50;box-shadow:0 14px 34px -10px rgb(0 0 0/.5);max-width:calc(100% - 32px);font-size:15px;animation:up .35s var(--ease)}
+body.presenting .toast{bottom:calc(var(--presh,84px) + 78px)}
 body.presenting .dbody{padding-bottom:calc(var(--presh,150px) + 32px)}
 @keyframes up{from{transform:translate(-50%,10px);opacity:0}}
 
+/* card payment: a card peeking at the bottom, its form on the back, and the payment sheet */
+.cardtab{position:fixed;left:50%;bottom:0;z-index:9;width:340px;height:86px;margin-left:-170px;overflow:hidden;pointer-events:none}
+body.presenting .cardtab{bottom:var(--presh,84px)}
+.cardtab button{pointer-events:auto;position:absolute;left:30px;top:22px;width:280px;height:176px;padding:11px 16px;display:grid;grid-template-columns:1fr auto;align-content:start;gap:8px 12px;text-align:left;border:1px solid rgb(255 255 255/.22);border-radius:14px;background:linear-gradient(135deg,#3b6143,var(--g8));color:#fff;box-shadow:0 -4px 20px rgb(20 35 26/.35);transition:transform .35s var(--ease)}
+.cardtab button:hover,.cardtab button:focus-visible{transform:translateY(-10px)}
+.cardtab button>span:nth-child(even){justify-self:end}
+.cardtab .wm,.pcard .wm{display:flex;align-items:center;gap:8px;font-size:13px}
+.cardtab .wm svg{width:20px;height:15px}
+.cardtab .go{font:700 13px/1.15 var(--disp);color:var(--gold)}
+.cardtab .nm{font:600 12.5px/1.2 var(--ui);letter-spacing:.06em}
+.pay[open]~.cardtab button{opacity:0}
+.pay{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:16px;border:0;color:var(--ink);background:transparent;overflow:hidden;transition:background .4s}
+.pay[open]{display:grid;place-items:center;perspective:1600px}
+.pay::backdrop{background:none}
+.pay.on{background:rgb(20 35 26/.6)}
+.pcard{position:relative;width:min(560px,100%);transform-style:preserve-3d;transform:translate(var(--dx,0),var(--dy,0)) scale(var(--s,.5));transition:transform .65s cubic-bezier(.6,.05,.2,1)}
+.pay.on .pcard{transform:rotateY(180deg);transition-duration:1s}
+.pay.on.paying .pcard{transform:translateY(-19vh) scale(.82)}
+.face{border-radius:20px;background:linear-gradient(135deg,#3b6143,var(--g7) 45%,var(--g9));color:#fff;box-shadow:0 30px 60px -20px rgb(0 0 0/.6);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.front{position:absolute;inset:0;overflow:hidden;padding:26px 30px;display:flex;flex-direction:column;justify-content:space-between}
+.front .leaf{position:absolute;right:-40px;bottom:-60px;width:420px;height:306px;color:rgb(255 255 255/.06)}
+.front .rw{display:flex;justify-content:space-between;align-items:center;gap:16px;position:relative}
+.front .wm{font-size:22px}.front .wm svg{width:38px;height:28px}
+.front .cty{font:600 15px var(--disp)}
+.front .chip2{width:52px;height:40px;border-radius:8px;background:linear-gradient(135deg,#ffe27a,#d9a900);box-shadow:inset 0 0 0 1px rgb(90 69 0/.35)}
+.front .num{font:400 25px/1 var(--ui);letter-spacing:.12em;font-variant-numeric:tabular-nums}
+.front .own{font:500 17px/1 var(--ui);letter-spacing:.1em}
+.back{position:relative;min-height:352px;transform:rotateY(180deg);padding:20px 0;display:flex;flex-direction:column;gap:14px}
+.back .stripe{display:flex;align-items:center;justify-content:space-between;background:#0d1710;padding:4px 12px 4px 24px;font:700 17px var(--disp)}
+.back .stripe button{width:44px;height:44px;border:0;border-radius:50%;background:none;color:#fff;display:grid;place-items:center}
+.back .stripe button:hover{background:rgb(255 255 255/.14)}
+.back .flds{flex:1;display:grid;grid-template-columns:1fr 1.55fr 1.55fr;gap:12px;align-content:center;padding:0 24px}
+.back label{display:grid;gap:4px;font:600 13px var(--disp);color:rgb(255 255 255/.88)}
+.back label.w{grid-column:1/-1}.back label.h{grid-column:span 2}
+.back .field{font-family:var(--ui);font-weight:400}
+.back .field[aria-invalid=true]{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.back .end{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 24px}
+.back .end p{margin:0;font-size:13px;color:rgb(255 255 255/.8)}
+.back .end p.er{color:var(--gold);font-weight:500}
+.back .end button{min-height:48px;padding:0 34px;border:0;border-radius:10px;background:var(--gold);color:var(--g9);font:700 16px var(--disp);flex:none}
+.back .end button:hover{background:#ffd633}
+.back :focus-visible{outline-color:var(--gold)}
+.sheet{position:fixed;left:50%;bottom:0;width:min(430px,100%);margin:0;padding:22px 26px 28px;border-radius:24px 24px 0 0;background:#fff;box-shadow:0 -20px 60px -10px rgb(0 0 0/.45);text-align:center;transform:translate(-50%,105%);visibility:hidden;transition:transform .55s var(--ease),visibility 0s .55s;outline:0}
+.pay.on.paying .sheet{transform:translate(-50%,0);visibility:visible;transition:transform .55s var(--ease) .1s,visibility 0s}
+.sheet .to{display:flex;justify-content:space-between;gap:16px;padding-bottom:14px;border-bottom:1px solid var(--line);text-align:left;font:600 15px/1.35 var(--disp)}
+.sheet .to small{display:block;font:400 13px var(--ui);color:var(--mu)}
+.sheet .to b{font:500 21px/1.2 var(--ui);white-space:nowrap;font-variant-numeric:tabular-nums}
+.sheet .sig{display:block;width:104px;height:104px;margin:22px auto 12px;fill:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.sheet .sig .ring{stroke:var(--g2)}
+.sheet .sig .arc{stroke:var(--teal2);stroke-dasharray:70 214;transform-origin:52px 52px;animation:spin 1s linear infinite}
+.sheet .sig .who{stroke:var(--g7)}
+.sheet .sig .ln{stroke:var(--teal);animation:scan 1.1s ease-in-out infinite alternate}
+.sheet .sig .fill{animation:burst .5s var(--ease);transform-origin:52px 52px}
+.sheet .sig .mk{stroke-width:6;stroke-dasharray:90;animation:draw .5s .18s ease-out backwards}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes scan{from{transform:translateY(-20px)}to{transform:translateY(22px)}}
+@keyframes burst{from{transform:scale(.4);opacity:0}}
+@keyframes draw{from{stroke-dashoffset:90}}
+.sheet h3{margin:0;font-size:21px}
+.sheet p{margin:4px 0 0;color:var(--mu);min-height:23px}
+.sheet .actions{justify-content:center;margin-top:18px;min-height:44px}
+
 @media (max-width:1180px){.top{flex-wrap:wrap;padding:8px 20px 0}.tabs{order:3;width:100%;margin:0 -16px}.tabs button{min-height:52px}.meta{margin-left:auto}.rgrid{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:900px){.charts{grid-template-columns:minmax(0,1fr)}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.sum{grid-template-columns:minmax(0,1fr)}.sum .kpi{border-left:0;border-top:1px solid var(--line)}.sum .kpi:first-child{border-top:0}.syn{display:none}}
-@media (max-width:640px){main{padding:14px 12px 32px}.wm,.brand .sep{display:none}.crow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tabs{overflow-x:auto}.kpi b{font-size:28px}}
+@media (max-width:640px){.back .flds{grid-template-columns:minmax(0,1fr)}.back label.h{grid-column:auto}.front .num{font-size:20px}main{padding:14px 12px 32px}.wm,.brand .sep{display:none}.crow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tabs{overflow-x:auto}.kpi b{font-size:28px}}
 @media (max-height:800px){.chart svg{height:150px}.kpi{padding:10px 20px 12px}.kpi b{font-size:28px}.ph{padding-top:12px}.view{gap:12px}main{padding-top:14px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -409,6 +472,36 @@ body.presenting .dbody{padding-bottom:calc(var(--presh,150px) + 32px)}
 <div class="ov" id="ov" hidden><div class="dr" role="dialog" aria-modal="true" aria-labelledby="dtitle" id="dr"></div></div>
 <div class="toast" id="toast" role="status" hidden></div>
 
+<dialog class="pay" id="pay" aria-label="Nuevo pago con tarjeta">
+  <div class="pcard">
+    <div class="face front" aria-hidden="true">
+      <svg class="leaf" viewBox="0 0 44 32" aria-hidden="true"><g fill="currentColor"><path d="M1 31C3.5 19 9 8.5 17.5 1.5c1.8 9.5-2 20-10 29.5z"/><path d="M13 31c2.5-12 8-22.5 16.5-29.5 1.8 9.5-2 20-10 29.5z"/><path d="M25 31c2.5-12 8-22.5 16.5-29.5 1.8 9.5-2 20-10 29.5z"/></g></svg>
+      <div class="rw"><span class="wm"><svg viewBox="0 0 44 32" aria-hidden="true"><g fill="currentColor"><path d="M1 31C3.5 19 9 8.5 17.5 1.5c1.8 9.5-2 20-10 29.5z"/><path d="M13 31c2.5-12 8-22.5 16.5-29.5 1.8 9.5-2 20-10 29.5z"/><path d="M25 31c2.5-12 8-22.5 16.5-29.5 1.8 9.5-2 20-10 29.5z"/></g></svg>MMG BANK</span><span class="cty">Quantia · Débito</span></div>
+      <div class="chip2"></div>
+      <div class="num">•••• •••• •••• <span data-h="card"></span></div>
+      <div class="rw"><span class="own" data-h="name"></span><span class="cty">Visa</span></div>
+    </div>
+    <form class="face back" id="pf" novalidate>
+      <div class="stripe"><span>Nuevo pago</span><button type="button" id="px" aria-label="Cerrar tarjeta"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="flds">
+        <label id="pml" class="w">Comercio<select class="field" id="pm" name="pm"></select></label>
+        <label id="pol" hidden>Nombre del comercio<input class="field" id="po" name="po" maxlength="40" autocomplete="off"></label>
+        <label>Monto (USD)<input class="field" id="pa" name="pa" inputmode="decimal" maxlength="10" placeholder="0.00" autocomplete="off"></label>
+        <label>Ciudad<select class="field" id="pc" name="pc"></select></label>
+        <label>Dispositivo<select class="field" id="pd" name="pd"></select></label>
+      </div>
+      <div class="end"><p id="pe" role="alert"></p><button type="submit">Pagar</button></div>
+    </form>
+  </div>
+  <section class="sheet" id="sheet" tabindex="-1" aria-label="Pago">
+    <div class="to"><span id="shm"></span><b id="sha"></b></div>
+    <div id="shs"></div>
+    <div role="status"><h3 id="sht"></h3><p id="shp"></p></div>
+    <div class="actions" id="shb"></div>
+  </section>
+</dialog>
+<div class="cardtab"><button id="paybtn" aria-haspopup="dialog"><span class="wm"><svg viewBox="0 0 44 32" aria-hidden="true"><g fill="currentColor"><path d="M1 31C3.5 19 9 8.5 17.5 1.5c1.8 9.5-2 20-10 29.5z"/><path d="M13 31c2.5-12 8-22.5 16.5-29.5 1.8 9.5-2 20-10 29.5z"/><path d="M25 31c2.5-12 8-22.5 16.5-29.5 1.8 9.5-2 20-10 29.5z"/></g></svg>MMG BANK</span><span class="go">Hacer un pago</span><span class="nm" data-h="name"></span><span class="nm">•••• <span data-h="card"></span></span></button></div>
+
 <!-- In-page engine: synthetic data, the transparent heuristic, rules, and a local implementation of the API contract (docs/api-contract.md v1).
      DOM-free on purpose: frontend/dev/mock-api.mjs runs this same block under Node to serve the contract for live-mode testing. -->
 <script id="engine">
@@ -430,6 +523,7 @@ const fmtX=v=>v<10?String(Math.round(v*10)/10):String(Math.round(v));
 /* merchants: [typical low, normal max (p95), distinct cards per 10 min that is normal] */
 const MER={'Supermercado Central':[10,140,3],'Farmacia La Salud':[5,60,2],'Apple':[1,15,12],'Amazon':[12,180,9],'Netflix':[8,16,10],'Uber':[4,25,8],'Gasolinera Vía España':[15,60,2],'Ferretería El Puente':[10,220,1],'Restaurante Bahía':[12,90,2],'Transferencia entre billeteras':[10,300,1],'Transferencia a otro banco':[30,800,1],
  'Hotel Brisa Marina':[90,500,.4],'Tienda Online XZ':[5,120,1],'Electrónica Andina':[40,900,1],'Transferencia a cuenta nueva':[30,800,1],'Joyería Marbella':[80,1500,.5],'Comercio en el exterior':[20,300,1]};
+const mer=m=>Object.hasOwn(MER,m)?MER[m]:[1,100,1];
 const NORMAL=Object.keys(MER).slice(0,11);
 const MERCHANTS=Object.keys(MER).filter(m=>!m.startsWith('Transferencia')&&m!=='Comercio en el exterior');
 const FN=['Ana','Luis','María','Carlos','Sofía','Jorge','Valeria','Diego','Camila','Andrés','Paola','Ricardo','Daniela','Héctor','Lucía','Fernando','Gabriela','Iván'];
@@ -437,6 +531,10 @@ const LN=['Pérez','Rodríguez','González','Castillo','Herrera','Moreno','Varga
 const CITIES=['Ciudad de Panamá','Ciudad de Panamá','San Miguelito','Colón','David','Santiago','La Chorrera','Chitré'];
 const DEV=['iPhone 13','iPhone 15','Samsung A54','Samsung S23','Xiaomi Redmi 12','Motorola G84'];
 const CUST=(()=>{const r=rng(7);return Array.from({length:60},(_,i)=>({id:'c_'+String(i+1).padStart(3,'0'),name:pick(r,FN)+' '+pick(r,LN),card:String(1000+Math.floor(r()*9000)),city:pick(r,CITIES),p90:Math.round(60+r()*340),dev:pick(r,DEV),acct:'04'+Math.floor(10+r()*89)+'-'+Math.floor(100000+r()*899999)}))})();
+/* cardholder of the card payments; mirrors "cardholder" in backend/core/quantia_core/data/catalog.json. Not in CUST, so the simulator never uses it */
+const HOLDER={id:'c_0601',name:'Andrés Cruz',card:'4821',city:'Ciudad de Panamá',p90:200,dev:'iPhone 15',did:'dev_a0601c',known:['m_apple','m_farmacia_la_salud','m_netflix','m_restaurante_bahia','m_supermercado_central','m_uber']};
+const GEO={'Ciudad de Panamá':[8.9824,-79.5199],'San Miguelito':[9.0333,-79.5],'Colón':[9.3592,-79.9014],'David':[8.4273,-82.4308],'Santiago':[8.1004,-80.9833],'La Chorrera':[8.8803,-79.7833],'Chitré':[7.9614,-80.4289],'Bogotá':[4.711,-74.0721],'En línea':null};
+function distKm(a,b){if(!GEO[a]||!GEO[b])return 0;const[p,o,q,u]=[...GEO[a],...GEO[b]].map(x=>x*Math.PI/180);return 12742*Math.asin(Math.sqrt(Math.sin((q-p)/2)**2+Math.cos(p)*Math.cos(q)*Math.sin((u-o)/2)**2))}
 
 function normal(r){
  const c=pick(r,CUST),m=pick(r,NORMAL),tf=m.startsWith('Transferencia'),[lo,hi]=MER[m];
@@ -473,7 +571,7 @@ const FEATS=[
 ];
 const THRESH={conservative:{block:.85,review:.60},balanced:{block:.70,review:.45},strict:{block:.55,review:.30}};
 const RANK={APPROVE:0,REVIEW:1,BLOCK:2};
-function featurize(raw,trusted){const[,hi,cn]=MER[raw.m],f=raw.f;
+function featurize(raw,trusted){const[,hi,cn]=mer(raw.m),f=raw.f;
  return{amount_usd:raw.amt,amt_merch:r2(raw.amt/hi),amt_ratio:r2(raw.amt/raw.c.p90),cards10:f.cards10,cards_ratio:r2(f.cards10/cn),vel10:f.vel10,small10:f.small10,dist_km:Math.round(f.dist*10)/10,merch_new:!!f.merch_new,dev_new:!!f.dev_new,dest_new:!!f.dest_new,trusted_merchant:trusted.includes(raw.m),channel:raw.ch}}
 function score(f){
  const contributions=FEATS.map(([k,label,fn,normal])=>{const v=f[k];let c=fn(v);if(k==='cards_ratio'&&f.trusted_merchant&&c>0)c=0;return{feature:k,label,value:typeof v==='number'?r2(v):v,normal,contribution:r2(c)}});
@@ -487,7 +585,7 @@ function decide(f,cfg){
  for(const r of cfg.rules){if(r.state==='OFF'||!r.conditions.length||!r.conditions.every(c=>match(f,c)))continue;const applied=r.state==='ACTIVE'&&r.action!=='ALERT';rules_hit.push({rule_id:r.id,name:r.name,state:r.state,action:r.action,applied});if(applied&&RANK[r.action]>RANK[rd])rd=r.action}
  const decision=RANK[rd]>RANK[md]?rd:md;
  return{decision,decided_by:decision==='APPROVE'?null:md===decision&&rd===decision?'both':md===decision?'model':'rule',sensitivity:cfg.sensitivity,thresholds:{block:th.block,review:th.review},model,rules_hit,trusted_merchant:f.trusted_merchant}}
-function profileOf(raw){const[,hi,cn]=MER[raw.m];return{customer_home_city:raw.c.city,customer_usual_device:raw.c.dev,customer_normal_max_usd:raw.c.p90,merchant_normal_max_usd:hi,merchant_normal_cards_10m:cn,previous_city:raw.c.city,previous_minutes_ago:raw.f.dist>300?25:null}}
+function profileOf(raw){const[,hi,cn]=mer(raw.m);return{customer_home_city:raw.c.city,customer_usual_device:raw.c.dev,customer_normal_max_usd:raw.c.p90,merchant_normal_max_usd:hi,merchant_normal_cards_10m:cn,previous_city:raw.c.city,previous_minutes_ago:raw.f.dist>300?25:null,...raw.prev}}
 function compare(tx,f,p){
  const m=tx.merchant.name,rows=[
   {feature:'amt_merch',label:'Monto, frente al comercio',value:usd(f.amount_usd,2),normal:`Hasta ${usd(p.merchant_normal_max_usd,2)} en ${m}`,high:f.amt_merch>1.2},
@@ -581,7 +679,7 @@ function createLocalBackend(opt){
 
  function record(raw,at,source,pattern,silent){
   const f=featurize(raw,S.policy.trusted_merchants),d=decide(f,cfg()),id='tx_'+dayPA(at).replace(/-/g,'')+'_'+hex6(),tf=raw.ch==='Transferencia';
-  const tx={transaction_id:id,timestamp:iso(at),channel:raw.ch,amount_usd:raw.amt,city:raw.city,device_id:'dev_'+(raw.f.dev_new?hex6().slice(0,4):raw.c.id.slice(2)),device_model:raw.f.dev_new?pick(Math.random,DEV.filter(x=>x!==raw.c.dev)):raw.c.dev,
+  const tx={transaction_id:id,timestamp:iso(at),channel:raw.ch,amount_usd:raw.amt,city:raw.city,device_id:raw.did||'dev_'+(raw.f.dev_new?hex6().slice(0,4):raw.c.id.slice(2)),device_model:raw.dm||(raw.f.dev_new?pick(Math.random,DEV.filter(x=>x!==raw.c.dev)):raw.c.dev),
    customer:{id:raw.c.id,name:raw.c.name,card_last4:raw.c.card},merchant:{id:'m_'+slug(raw.m),name:raw.m},destination_account:tf?(raw.f.dest_new?'07'+Math.floor(10+Math.random()*89)+'-'+Math.floor(100000+Math.random()*899999):raw.c.acct):null};
   const p=profileOf(raw);
   const item={transaction_id:id,timestamp:tx.timestamp,synthetic:true,source,injected_pattern:pattern||null,transaction:tx,
@@ -596,6 +694,16 @@ function createLocalBackend(opt){
   if(!silent)emit('decision',item);
   return item}
 
+ /* POST /v1/decisions for the cardholder: the history (learned profile, 10-minute counters) comes from the stored items, as the backend keeps it */
+ function payment(b){
+  const c=HOLDER,m=String(b.merchant.name),mid=b.merchant.id||'m_'+slug(m),amt=r2(+b.amount_usd),city=b.city||c.city,did=b.device_id||c.did,now=new Date();
+  const mine=S.items.filter(i=>i.transaction.customer.id===c.id),ok=mine.filter(i=>i.decision.decision==='APPROVE'),recent=i=>now-Date.parse(i.timestamp)<=600e3;
+  const last=ok.find(i=>i.transaction.city!=='En línea'),from=last?last.transaction.city:c.city,r10=mine.filter(recent);
+  /* the in-page stream does not count cards at everyday merchants, so neither does this */
+  const cards=NORMAL.includes(m)?1:new Set([c.id,...S.items.filter(i=>recent(i)&&i.transaction.merchant.id===mid).map(i=>i.transaction.customer.id)]).size;
+  return{c,m,ch:b.channel,amt,city,did,dm:b.device_model||c.dev,prev:{previous_city:from,previous_minutes_ago:last?Math.round((now-Date.parse(last.timestamp))/60e3):null},
+   f:{merch_new:!c.known.includes(mid)&&!ok.some(i=>i.transaction.merchant.id===mid),dev_new:did!==c.did&&!ok.some(i=>i.transaction.device_id===did),dist:distKm(from,city),
+    vel10:r10.length+1,small10:r10.filter(i=>i.transaction.amount_usd<2).length+(amt<2?1:0),cards10:cards,dest_new:false}}}
  function simStatus(){return{...S.sim}}
  function stopSim(){clearInterval(S.tick);S.tick=null;Object.assign(S.sim,{running:false,stops_at:null,started_at:null});emit('sim_status',simStatus())}
  function runPattern(k,source){const arr=scen(k,Math.random,0);return new Promise(res=>{const out=[];arr.forEach((raw,i)=>later(()=>{out.push(record(raw,new Date(),source,k));if(out.length===arr.length)res(out)},i*700))})}
@@ -640,6 +748,7 @@ function createLocalBackend(opt){
   async listTransactions(q){return{items:clone(S.items.slice(0,Math.min(200,(q&&q.limit)||100)))}},
   async getTransaction(id){const it=S.byId.get(id);if(!it)throw err(404,'not_found','Transacción no encontrada');return clone(it)},
   async explanation(id){const it=S.byId.get(id);if(!it)throw err(404,'not_found','Transacción no encontrada');let e=S.expl.get(id);if(!e){e=S.modules.ai_explanation?explain(it):disabled(id);S.expl.set(id,e)}return clone(e)},
+  async decide(b){if(!b||!(b.amount_usd>0)||!b.merchant||!b.merchant.name||!b.customer||b.customer.id!==HOLDER.id)throw err(400,'bad_request','Revise los datos del pago');return clone(record(payment(b),new Date(),'api',null).decision)},
   async cases(q){const st=(q&&q.status)||'open',all=S.items.filter(i=>i.case.status!=='none'),today=dayPA(new Date()),td=S.items.filter(i=>i.timestamp.slice(0,10)===today);
    return{items:clone((st==='all'?all:all.filter(i=>i.case.status===st)).slice(0,(q&&q.limit)||100)),summary:{open:all.filter(i=>i.case.status==='open').length,blocked_today:td.filter(i=>i.decision.decision==='BLOCK').length,in_review_today:td.filter(i=>i.decision.decision==='REVIEW').length,resolved_today:td.filter(i=>i.case.status==='resolved').length,labels_total:S.labels}}},
   async resolveCase(id,b){const it=S.byId.get(id);if(!it)throw err(404,'not_found','Transacción no encontrada');if(it.case.status==='resolved')throw err(409,'conflict','Este caso ya fue resuelto');
@@ -686,7 +795,7 @@ function createLocalBackend(opt){
  };
  return api}
 
-G.QuantiaEngine={createLocalBackend,explain,PATTERNS,MERCHANTS,THRESH,iso,hourPA,dayPA};
+G.QuantiaEngine={createLocalBackend,explain,PATTERNS,MERCHANTS,HOLDER,PLACES:Object.keys(GEO),THRESH,iso,hourPA,dayPA,slug};
 })(typeof window!=='undefined'?window:globalThis);
 </script>
 
@@ -764,6 +873,7 @@ function createLiveBackend(cfg){
   listTransactions:q=>req('GET','v1/transactions?limit='+((q&&q.limit)||100)),
   getTransaction:id=>req('GET','v1/transactions/'+enc(id)),
   explanation:id=>req('GET','v1/transactions/'+enc(id)+'/explanation'),
+  decide:b=>req('POST','v1/decisions',b),
   cases:q=>req('GET','v1/cases?status='+((q&&q.status)||'open')+'&limit='+((q&&q.limit)||100)),
   resolveCase:(id,b)=>req('POST','v1/cases/'+enc(id)+'/resolution',b),
   rules:()=>req('GET','v1/rules'),
@@ -1057,6 +1167,50 @@ function applyMods(){document.body.classList.toggle('noml',!S.mods.ml);drawMods(
 async function setMods(patch,msg){try{S.mods=await ds.updateModules({...patch,updated_by:'Admin Riesgo'});applyMods();toast(msg);refreshRulesSoon();refreshKpis()}catch(e){toast(e.message);drawMods()}}
 $('#v-mod').addEventListener('change',e=>{const k=e.target.dataset.mod;if(k){const n=MODDEF.find(m=>m[0]===k)[1];setMods({[k]:e.target.checked},`Módulo «${n}» ${e.target.checked?'encendido':'apagado'}.`).then(()=>{const el=$('#md-'+k);if(el)el.focus()})}});
 $('#v-mod').addEventListener('click',e=>{const b=e.target.closest('[data-pre]');if(!b)return;const p=PRESETS[b.dataset.pre],patch={};MODDEF.forEach(([k])=>{if(k!=='base')patch[k]=p[1].includes(k)});setMods(patch,'Plan '+p[0]+' aplicado.').then(()=>{const x=$(`[data-pre="${b.dataset.pre}"]`);if(x)x.focus()})});
+
+/* ---------- card payment: a real decision through the same data source as the rest of the console ---------- */
+const H=E.HOLDER,NEWDEV='Samsung A54',NOTE='Pago de demostración, con datos sintéticos.',pay=$('#pay'),pf=$('#pf');
+const calm=matchMedia('(prefers-reduced-motion:reduce)'),wait=ms=>new Promise(r=>setTimeout(r,calm.matches?Math.min(ms,300):ms));
+let paying=false,closing=false;
+$$('[data-h=name]').forEach(e=>e.textContent=H.name.toUpperCase());$$('[data-h=card]').forEach(e=>e.textContent=H.card);
+$('#pm').innerHTML=E.MERCHANTS.map(m=>`<option>${esc(m)}</option>`).join('')+'<option value="">Otro comercio…</option>';
+$('#pc').innerHTML=E.PLACES.map(c=>`<option>${esc(c)}</option>`).join('');
+$('#pd').innerHTML=`<option value="">${H.dev} habitual</option><option value="1">${NEWDEV} nuevo</option>`;
+function payNote(m,bad){const p=$('#pe');p.textContent=m||NOTE;p.className=m?'er':'';[$('#pa'),$('#po')].forEach(x=>x.setAttribute('aria-invalid',x===bad));if(bad)bad.focus()}
+payNote();
+/* the card flies between the pinned button and the centre of the screen */
+function fromButton(){const b=$('#paybtn').getBoundingClientRect(),c=$('.pcard').offsetWidth;pay.style.setProperty('--dx',b.left+b.width/2-innerWidth/2+'px');pay.style.setProperty('--dy',b.top+b.height/2-innerHeight/2+'px');pay.style.setProperty('--s',b.width/c)}
+function showForm(){pay.classList.remove('paying');pf.inert=false;payNote();$('#pa').focus()}
+$('#paybtn').onclick=()=>{if(pay.open)return;pay.showModal();fromButton();void pay.offsetWidth;pay.classList.add('on');showForm()};
+async function closePay(){if(paying||closing)return;closing=true;fromButton();pay.classList.remove('on','paying');await wait(calm.matches?0:650);pay.close();closing=false}
+$('#px').onclick=closePay;
+pay.addEventListener('cancel',e=>{e.preventDefault();closePay()});
+pay.addEventListener('click',e=>{if(e.target===pay)closePay()});
+$('#pm').onchange=()=>{const o=!$('#pm').value;$('#pol').hidden=!o;$('#pml').className=o?'h':'w';if(o)$('#po').focus()};
+const sig=x=>`<svg class="sig" viewBox="0 0 104 104" aria-hidden="true">${x}</svg>`,mark=(c,d,ink='#fff')=>sig(`<circle class="fill" cx="52" cy="52" r="46" fill="var(${c})"/><path class="mk" style="stroke:${ink}" d="${d}"/>`);
+const SCAN=sig('<circle class="ring" cx="52" cy="52" r="46"/><circle class="arc" cx="52" cy="52" r="46"/><g class="who"><circle cx="52" cy="42" r="13"/><path d="M28 76c3-12 12-18 24-18s21 6 24 18"/></g><path class="ln" d="M24 52h56"/>');
+const RES={APPROVE:['Pago aprobado','Autorizado al instante.',mark('--g6','M32 53l14 14 27-29')],
+ REVIEW:['Pago en revisión','Quedó retenido hasta que un analista lo revise.',mark('--gold','M52 30v24l15 9','var(--gold-ink)')],
+ BLOCK:['Pago rechazado','Se bloqueó como posible fraude antes de autorizar.',mark('--crit','M37 37l30 30M67 37L37 67')]};
+function sheet(t,p,s,btns){$('#sht').textContent=t;$('#shp').textContent=p;if(s)$('#shs').innerHTML=s;$('#shb').innerHTML=btns||''}
+/* the item normally arrives by event; ask for it if it has not */
+async function ensureItem(id){if(S.items.has(id))return;const it=await ds.getTransaction(id);if(!S.items.has(id)){addItem(it,true);scheduleRefresh()}}
+pf.onsubmit=async e=>{e.preventDefault();if(paying)return;
+ const typed=$('#po').value.trim(),name=$('#pm').value||E.MERCHANTS.find(m=>E.slug(m)===E.slug(typed))||typed;
+ const raw=$('#pa').value.trim().replace(/,(?=\d{3}(\D|$))/g,'').replace(',','.'),amt=/^\d+(\.\d{1,2})?$/.test(raw)?+raw:0;
+ if(!name)return payNote('Escriba el nombre del comercio.',$('#po'));
+ if(!amt)return payNote('Escriba un monto mayor que cero, por ejemplo 25.50.',$('#pa'));
+ const nuevo=!!$('#pd').value;
+ const tx={channel:'Visa',amount_usd:amt,city:$('#pc').value,device_id:nuevo?'dev_'+Math.random().toString(16).slice(2,8):H.did,device_model:nuevo?NEWDEV:H.dev,
+  customer:{id:H.id,name:H.name,card_last4:H.card},merchant:{id:'m_'+E.slug(name),name},destination_account:null};
+ paying=true;payNote();$('#shm').innerHTML=`${esc(name)}<small>Débito •••• ${H.card}</small>`;$('#sha').textContent='USD '+amt.toLocaleString('en-US',{minimumFractionDigits:2});
+ sheet('Verificando identidad…','',SCAN);pay.classList.add('paying');$('#sheet').focus();pf.inert=true;
+ await wait(1900);sheet('Autorizando…','');
+ try{const[d]=await Promise.all([ds.decide(tx),wait(600)]),id=d.transaction_id;ensureItem(id).catch(()=>{});
+  sheet(...RES[d.decision],'<button class="btn pri" id="shok">Listo</button><button class="btn" id="shn">Otro pago</button><button class="btn" id="shd">Ver detalle</button>');
+  $('#shd').onclick=async()=>{await closePay();try{await ensureItem(id);openDet(id)}catch(_){toast('No se pudo abrir el detalle.')}}}
+ catch(er){sheet('No se pudo completar el pago',er.message||'Intente de nuevo.',mark('--mu','M52 30v28M52 72v.5'),'<button class="btn pri" id="shn">Volver al pago</button><button class="btn" id="shok">Cerrar</button>')}
+ paying=false;$('#shok').onclick=closePay;$('#shn').onclick=showForm;$('#shb button').focus()};
 
 /* ---------- tabs ---------- */
 function showView(v,focus){S.view=v;$$('[role=tab]').forEach(x=>{const on=x.dataset.v===v;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1;if(on&&focus)x.focus()});$$('.view').forEach(el=>el.hidden=el.id!=='v-'+v);

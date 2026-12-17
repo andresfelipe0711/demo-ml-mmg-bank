@@ -60,6 +60,20 @@ MERCHANTS = [
 
 FREQUENT = [m[0] for m in MERCHANTS if m[4] > 0]
 
+# The cardholder of the console's card payments (mirrored in frontend/consola-demo.html, HOLDER).
+# Kept out of "customers" so the simulator and the 30-day sample never use this history.
+CARDHOLDER = {
+    "id": "c_0601",
+    "name": "Andrés Cruz",
+    "card_last4": "4821",
+    "home_city": "Ciudad de Panamá",
+    "normal_max_usd": 200.0,
+    "usual_device": "iPhone 15",
+    "device_id": "dev_a0601c",
+    "known_merchants": ["m_apple", "m_farmacia_la_salud", "m_netflix", "m_restaurante_bahia", "m_supermercado_central", "m_uber"],
+    "known_accounts": [],
+}
+
 
 def slug(name: str) -> str:
     table = str.maketrans("áéíóúñü ", "aeiounu_")
@@ -109,7 +123,8 @@ def main() -> None:
         )
     OUT.write_text(
         json.dumps(
-            {"seed": SEED, "synthetic": True, "cities": CITIES, "devices": DEVICES, "merchants": merchants, "customers": customers},
+            {"seed": SEED, "synthetic": True, "cities": CITIES, "devices": DEVICES, "merchants": merchants,
+             "cardholder": CARDHOLDER, "customers": customers},
             ensure_ascii=False,
             indent=1,
         )

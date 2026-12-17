@@ -4,7 +4,7 @@ from datetime import timedelta
 
 import pytest
 
-from quantia_core import config, engine, explain, fmt, generator, kpis, model, policy, sample, store
+from quantia_core import catalog, config, engine, explain, fmt, generator, kpis, model, policy, sample, store
 
 T0 = fmt.parse("2026-12-16T10:00:00-05:00")
 
@@ -327,3 +327,50 @@ def test_patterns_avoid_recent_customers(world):
         used |= ids
         if p == "apple_varias_tarjetas":
             assert decisions(items) == ["APPROVE"] * 4
+
+
+# ---------- card payments from the console (fixed cardholder) ----------
+
+def card_payment(doc, st, amount, merchant="Supermercado Central", city="Ciudad de Panamá", new_device=False, at=T0):
+    h = catalog.load()["cardholder"]
+    return engine.process(
+        {"channel": "Visa", "amount_usd": amount, "city": city, "device_id": "dev_nuevo" if new_device else h["device_id"],
+         "customer": {"id": h["id"]}, "merchant": {"name": merchant}}, doc, st, at)
+
+
+def applied_rules(item):
+    return [r["rule_id"] for r in item["decision"]["rules_hit"] if r["applied"]]
+
+
+def test_cardholder_is_not_in_the_synthetic_population():
+    cat = catalog.load()
+    assert catalog.customer(cat["cardholder"]["id"])["name"] == "Andrés Cruz"
+    assert len(cat["customers"]) == 600 and cat["cardholder"] not in cat["customers"]
+
+
+def test_cardholder_first_payment_scenarios():
+    doc = config.default_config()
+    pay = lambda *a, **k: card_payment(doc, store.InMemoryStore(), *a, **k)  # noqa: E731
+    ok = pay(35)
+    assert ok["decision"]["decision"] == "APPROVE" and ok["source"] == "api"
+    assert not (ok["features"]["merch_new"] or ok["features"]["dev_new"] or ok["features"]["dist_km"])
+    far = pay(35, city="Bogotá")
+    assert far["decision"]["decision"] == "BLOCK" and applied_rules(far) == [2] and far["case"]["status"] == "open"
+    dev = pay(450, "Electrónica Andina", new_device=True)
+    assert dev["decision"]["decision"] == "REVIEW" and applied_rules(dev) == [4]
+    assert pay(450, "Electrónica Andina")["decision"]["decision"] == "APPROVE"
+
+
+def test_cardholder_card_testing_blocked_on_fourth_small_charge():
+    doc, st = config.default_config(), store.InMemoryStore()
+    items = [card_payment(doc, st, 1.5, at=T0 + timedelta(seconds=20 * i)) for i in range(4)]
+    assert decisions(items) == ["APPROVE"] * 3 + ["BLOCK"] and applied_rules(items[3]) == [3]
+
+
+def test_new_active_rule_flags_next_card_payment():
+    doc, st = config.default_config(), store.InMemoryStore()
+    assert card_payment(doc, st, 35)["decision"]["decision"] == "APPROVE"
+    doc, rule = config.create_rule(doc, {"name": "Más de 10", "action": "REVIEW", "state": "ACTIVE",
+                                         "conditions": [{"field": "amount_usd", "op": ">", "value": 10}]})
+    it = card_payment(doc, st, 35, at=T0 + timedelta(minutes=1))
+    assert it["decision"]["decision"] == "REVIEW" and it["decision"]["decided_by"] == "rule" and applied_rules(it) == [rule["id"]]
