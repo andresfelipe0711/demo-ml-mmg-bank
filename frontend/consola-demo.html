@@ -309,7 +309,8 @@ body.presenting .cardtab{bottom:var(--presh,84px)}
 .cardtab .go{font:700 13px/1.15 var(--disp);color:var(--gold)}
 .cardtab .nm{font:600 12.5px/1.2 var(--ui);letter-spacing:.06em}
 .pay[open]~.cardtab button{opacity:0}
-.pay{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:16px;border:0;color:var(--ink);background:transparent;overflow:hidden;transition:background .4s}
+/* clip, not hidden: a hidden box still scrolls when a field off screen takes focus, which pushed the card out of view */
+.pay{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:16px;border:0;color:var(--ink);background:transparent;overflow:clip;transition:background .4s}
 .pay[open]{display:grid;place-items:center;perspective:1600px}
 .pay::backdrop{background:none}
 .pay.on{background:rgb(20 35 26/.6)}
@@ -325,7 +326,7 @@ body.presenting .cardtab{bottom:var(--presh,84px)}
 .front .chip2{width:52px;height:40px;border-radius:8px;background:linear-gradient(135deg,#ffe27a,#d9a900);box-shadow:inset 0 0 0 1px rgb(90 69 0/.35)}
 .front .num{font:400 25px/1 var(--ui);letter-spacing:.12em;font-variant-numeric:tabular-nums}
 .front .own{font:500 17px/1 var(--ui);letter-spacing:.1em}
-.back{position:relative;min-height:352px;transform:rotateY(180deg);padding:20px 0;display:flex;flex-direction:column;gap:14px}
+.back{position:relative;min-height:min(352px,100dvh - 32px);max-height:calc(100dvh - 32px);overflow:hidden auto;transform:rotateY(180deg);padding:20px 0;display:flex;flex-direction:column;gap:14px}
 .back .stripe{display:flex;align-items:center;justify-content:space-between;background:#0d1710;padding:4px 12px 4px 24px;font:700 17px var(--disp)}
 .back .stripe button{width:44px;height:44px;border:0;border-radius:50%;background:none;color:#fff;display:grid;place-items:center}
 .back .stripe button:hover{background:rgb(255 255 255/.14)}
